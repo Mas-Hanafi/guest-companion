@@ -1,0 +1,6 @@
+import { getContainer } from '@/server/container';
+import { webhookHandler } from '@/server/handlers';
+
+export async function POST(req: Request): Promise<Response> {
+  return webhookHandler(req, getContainer());
+}
