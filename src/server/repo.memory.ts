@@ -78,6 +78,17 @@ export class InMemoryRepo implements Repo {
     return { ...row };
   }
 
+  async expireStale(olderThanIso: string): Promise<number> {
+    let count = 0;
+    for (const row of this.rows.values()) {
+      if ((row.status === 'sent' || row.status === 'accepted') && row.createdAt <= olderThanIso) {
+        row.status = 'expired';
+        count += 1;
+      }
+    }
+    return count;
+  }
+
   async getRequest(id: string): Promise<RequestRow | null> {
     const row = this.rows.get(id);
     return row ? { ...row } : null;

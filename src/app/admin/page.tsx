@@ -88,6 +88,7 @@ async function AdminLog({ searchParams }: { searchParams: Promise<Record<string,
             <option value="accepted">{t.status_accepted}</option>
             <option value="done">{t.status_done}</option>
             <option value="failed">{t.status_failed}</option>
+            <option value="expired">{t.status_expired}</option>
           </select>
         </label>
         <label className="flex flex-col gap-1.5 text-base font-bold">

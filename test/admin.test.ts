@@ -85,6 +85,11 @@ describe('summarizeForLog', () => {
     expect(summarizeForLog(rows, NOW).map((o) => o.row.id)).toEqual(rows.map((r) => r.id));
   });
 
+  it('expired rows have no wait figure', () => {
+    const [item] = summarizeForLog([makeRow({ status: 'expired', createdAt: minutesAgo(600) })], NOW);
+    expect(item.waitMin).toBeNull();
+  });
+
   it('failed rows are listed but never late and have no wait', () => {
     const [item] = summarizeForLog([makeRow({ status: 'failed', createdAt: minutesAgo(90) })], NOW);
     expect(item.late).toBe(false);
@@ -96,6 +101,10 @@ describe('parseLogFilter', () => {
   it('defaults to the last 7 days with no filters', () => {
     const f = parseLogFilter({}, NOW);
     expect(f).toEqual({ sinceIso: '2026-11-18T03:00:00.000Z' });
+  });
+
+  it('accepts the expired status filter', () => {
+    expect(parseLogFilter({ status: 'expired' }, NOW).status).toBe('expired');
   });
 
   it('accepts valid department and status and ignores invalid ones', () => {

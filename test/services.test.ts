@@ -322,6 +322,16 @@ describe('loadEnv', () => {
     expect(env.supabaseUrl).toBe('https://x.supabase.co');
   });
 
+  it('trims stray whitespace and newlines from values', () => {
+    const env = loadEnv({ ...full, TG_CHAT_HOUSEKEEPING: ' -1001\n', TG_CHAT_FBS: '-1002 ' });
+    expect(env.chatHousekeeping).toBe('-1001');
+    expect(env.chatFbs).toBe('-1002');
+  });
+
+  it('treats a whitespace-only value as missing', () => {
+    expect(() => loadEnv({ ...full, CRON_SECRET: '   \n' })).toThrow(/CRON_SECRET/);
+  });
+
   it('names every missing variable and never prints values', () => {
     const partial = { ...full, TELEGRAM_BOT_TOKEN: undefined, CRON_SECRET: '' };
     let message = '';
@@ -333,5 +343,30 @@ describe('loadEnv', () => {
     expect(message).toContain('TELEGRAM_BOT_TOKEN');
     expect(message).toContain('CRON_SECRET');
     for (const v of Object.values(full)) expect(message).not.toContain(v);
+  });
+});
+
+describe('stale open requests', () => {
+  it('a request left open for over 6 hours no longer blocks a new one and is closed as expired', async () => {
+    const oldId = await create('clean_room');
+    advance(7 * 60);
+    const res = await createRequest(deps, ROOM.qrToken, { type: 'clean_room' });
+    expect(res).toMatchObject({ ok: true });
+    expect((await repo.getRequest(oldId))?.status).toBe('expired');
+  });
+
+  it('a request open for under 6 hours still blocks a duplicate', async () => {
+    await create('clean_room');
+    advance(5 * 60);
+    expect(await createRequest(deps, ROOM.qrToken, { type: 'clean_room' })).toMatchObject({ ok: false, code: 'rate_limited' });
+  });
+
+  it('staff pressing a button on an expired request changes nothing', async () => {
+    const id = await create('clean_room');
+    advance(7 * 60);
+    await createRequest(deps, ROOM.qrToken, { type: 'clean_room' });
+    await handleCallback(deps, cb('c1', `acc:${id}`, 'Sari'));
+    expect((await repo.getRequest(id))?.status).toBe('expired');
+    expect(tg.edits).toHaveLength(0);
   });
 });

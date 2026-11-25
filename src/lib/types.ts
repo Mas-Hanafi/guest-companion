@@ -1,6 +1,7 @@
 export type RequestType = 'clean_room' | 'change_linen' | 'extra_towel' | 'extra_bed' | 'room_service';
 export type Department = 'housekeeping' | 'fbs';
-export type Status = 'sent' | 'accepted' | 'done' | 'failed';
+/** expired = dibiarkan terbuka terlalu lama lalu ditutup otomatis (lihat STALE_OPEN_AFTER_HOURS). */
+export type Status = 'sent' | 'accepted' | 'done' | 'failed' | 'expired';
 
 export type Room = { id: string; number: string; qrToken: string };
 

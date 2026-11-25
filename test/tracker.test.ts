@@ -25,10 +25,17 @@ describe('trackerSteps', () => {
   });
 });
 
+describe('expired status', () => {
+  it('shows no progress on any step', () => {
+    expect(trackerSteps('expired').map((x) => x.state)).toEqual(['pending', 'pending', 'pending']);
+  });
+});
+
 describe('isFinal', () => {
   it('done and failed are final, sent and accepted are not', () => {
     expect(isFinal('done')).toBe(true);
     expect(isFinal('failed')).toBe(true);
+    expect(isFinal('expired')).toBe(true);
     expect(isFinal('sent')).toBe(false);
     expect(isFinal('accepted')).toBe(false);
   });

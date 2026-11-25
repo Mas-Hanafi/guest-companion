@@ -38,6 +38,8 @@ export interface Repo {
     atIso: string,
   ): Promise<RequestRow | null>;
   getRequest(id: string): Promise<RequestRow | null>;
+  /** Tutup permintaan sent/accepted yang dibuat pada atau sebelum `olderThanIso`. Mengembalikan jumlahnya. */
+  expireStale(olderThanIso: string): Promise<number>;
   listDueReminders(olderThanIso: string): Promise<RequestRow[]>;
   markReminded(id: string, atIso: string): Promise<boolean>;
   listForAdmin(filter: AdminFilter): Promise<RequestRow[]>;

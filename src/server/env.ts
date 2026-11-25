@@ -28,11 +28,12 @@ const MAP: Record<keyof AppEnv, string> = {
 
 /** Memuat dan memeriksa env. Pesan error hanya menyebut NAMA variabel, tidak pernah nilainya. */
 export function loadEnv(env: Record<string, string | undefined>): AppEnv {
-  const missing = Object.values(MAP).filter((name) => !env[name]);
+  const value = (name: string) => env[name]?.trim() ?? '';
+  const missing = Object.values(MAP).filter((name) => !value(name));
   if (missing.length > 0) {
     throw new Error(`Variabel lingkungan belum diisi: ${missing.join(', ')}`);
   }
   const out = {} as Record<keyof AppEnv, string>;
-  for (const key of Object.keys(MAP) as (keyof AppEnv)[]) out[key] = env[MAP[key]] as string;
+  for (const key of Object.keys(MAP) as (keyof AppEnv)[]) out[key] = value(MAP[key]);
   return out;
 }

@@ -153,3 +153,29 @@ describe('InMemoryRepo', () => {
     expect(rows.map((r) => r.id).sort()).toEqual([a.id, b.id].sort());
   });
 });
+
+describe('InMemoryRepo.expireStale', () => {
+  it('closes only open rows created at or before the cutoff and returns the count', async () => {
+    const repo2 = new InMemoryRepo([ROOM, ROOM2]);
+    const oldSent = await repo2.insertRequest(ROOM.id, base, plus(-600));
+    const oldAccepted = await repo2.insertRequest(ROOM.id, { ...base, type: 'extra_bed' }, plus(-600));
+    await repo2.transition(oldAccepted.id, 'sent', 'accepted', 'S', plus(-590));
+    const oldDone = await repo2.insertRequest(ROOM2.id, base, plus(-600));
+    await repo2.transition(oldDone.id, 'sent', 'accepted', 'S', plus(-590));
+    await repo2.transition(oldDone.id, 'accepted', 'done', 'S', plus(-580));
+    const fresh = await repo2.insertRequest(ROOM2.id, { ...base, type: 'extra_bed' }, plus(-5));
+    expect(await repo2.expireStale(plus(-300))).toBe(2);
+    expect((await repo2.getRequest(oldSent.id))?.status).toBe('expired');
+    expect((await repo2.getRequest(oldAccepted.id))?.status).toBe('expired');
+    expect((await repo2.getRequest(oldDone.id))?.status).toBe('done');
+    expect((await repo2.getRequest(fresh.id))?.status).toBe('sent');
+    expect(await repo2.expireStale(plus(-300))).toBe(0);
+  });
+
+  it('frees the slot so the same type can be requested again', async () => {
+    const repo2 = new InMemoryRepo([ROOM]);
+    await repo2.insertRequest(ROOM.id, base, plus(-600));
+    await repo2.expireStale(plus(-300));
+    await expect(repo2.insertRequest(ROOM.id, base, plus(0))).resolves.toBeDefined();
+  });
+});

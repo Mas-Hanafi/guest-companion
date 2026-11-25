@@ -1,5 +1,5 @@
 import { isPlausibleToken } from '../lib/auth';
-import { REMINDER_AFTER_MIN } from '../lib/constants';
+import { REMINDER_AFTER_MIN, STALE_OPEN_AFTER_HOURS } from '../lib/constants';
 import { checkRateLimit } from '../lib/rateLimit';
 import { computeStats, wibDayRange, type StatsResponse } from '../lib/stats';
 import { nextStatus, parseCallbackData } from '../lib/status';
@@ -43,6 +43,8 @@ export async function createRequest(deps: Deps, token: string, input: unknown): 
   if (!parsed.ok) return { ok: false, code: 'invalid_input', message: parsed.error };
 
   const now = deps.now();
+  // Permintaan yang dibiarkan terbuka terlalu lama tidak boleh mengunci kamar selamanya.
+  await deps.repo.expireStale(new Date(now.getTime() - STALE_OPEN_AFTER_HOURS * 60 * MIN_MS).toISOString());
   const history = await deps.repo.listRequestsSince(room.id, new Date(now.getTime() - DAY_MS).toISOString());
   const limit = checkRateLimit(history, parsed.value.type, now);
   if (!limit.allowed) return { ok: false, code: 'rate_limited', message: RATE_MESSAGE[limit.reason] };

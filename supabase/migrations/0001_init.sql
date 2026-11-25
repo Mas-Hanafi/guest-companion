@@ -4,7 +4,7 @@
 
 create type public.request_type as enum ('clean_room', 'change_linen', 'extra_towel', 'extra_bed', 'room_service');
 create type public.department as enum ('housekeeping', 'fbs');
-create type public.request_status as enum ('sent', 'accepted', 'done', 'failed');
+create type public.request_status as enum ('sent', 'accepted', 'done', 'failed', 'expired');
 
 create table public.rooms (
   id uuid primary key default gen_random_uuid(),

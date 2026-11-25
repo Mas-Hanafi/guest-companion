@@ -134,6 +134,17 @@ export class SupabaseRepo implements Repo {
     return rows.length > 0 ? toRow(rows[0]) : null;
   }
 
+  async expireStale(olderThanIso: string): Promise<number> {
+    const { data, error } = await this.db
+      .from('requests')
+      .update({ status: 'expired' })
+      .in('status', ['sent', 'accepted'])
+      .lte('created_at', olderThanIso)
+      .select('id');
+    if (error) fail('expireStale', error);
+    return (data ?? []).length;
+  }
+
   async getRequest(id: string): Promise<RequestRow | null> {
     const { data, error } = await this.db.from('requests').select(SELECT).eq('id', id).maybeSingle();
     if (error) fail('getRequest', error);

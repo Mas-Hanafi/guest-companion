@@ -11,7 +11,7 @@ const MIN_MS = 60 * 1000;
 const WINDOWS_DAYS = [1, 7, 30] as const;
 const DEFAULT_DAYS = 7;
 const DEPARTMENTS: readonly Department[] = ['housekeeping', 'fbs'];
-const STATUSES: readonly Status[] = ['sent', 'accepted', 'done', 'failed'];
+const STATUSES: readonly Status[] = ['sent', 'accepted', 'done', 'failed', 'expired'];
 
 /** Cookie sesi admin bertanda tangan. Selalu menolak bila password admin yang dikonfigurasi kosong. */
 export function loginResponseFor(
@@ -41,7 +41,7 @@ const oneDecimal = (n: number) => Math.round(n * 10) / 10;
 export function summarizeForLog(rows: RequestRow[], now: Date): LogItem[] {
   return rows.map((row) => {
     let waitMin: number | null = null;
-    if (row.status !== 'failed') {
+    if (row.status !== 'failed' && row.status !== 'expired') {
       const end = row.acceptedAt ? Date.parse(row.acceptedAt) : now.getTime();
       waitMin = oneDecimal((end - Date.parse(row.createdAt)) / MIN_MS);
     }

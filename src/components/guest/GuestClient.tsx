@@ -177,6 +177,15 @@ export function GuestClient({ token, roomNumber, initialLang }: Props) {
                 {t('err_network')}
               </p>
             )}
+            {!isFinal(view.status) && (
+              <button
+                type="button"
+                onClick={() => setView({ kind: 'list' })}
+                className="mt-8 min-h-12 w-full rounded-xl text-lg font-semibold underline underline-offset-4"
+              >
+                {t('anotherRequest')}
+              </button>
+            )}
             {isFinal(view.status) && (
               <button
                 type="button"

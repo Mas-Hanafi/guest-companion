@@ -22,7 +22,7 @@ export function trackerSteps(status: Status): { key: StepKey; state: StepState }
 }
 
 export function isFinal(status: Status): boolean {
-  return status === 'done' || status === 'failed';
+  return status === 'done' || status === 'failed' || status === 'expired';
 }
 
 /** Jeda polling berikutnya: interval dasar, digandakan tiap kegagalan beruntun, maksimal 30 detik. */
