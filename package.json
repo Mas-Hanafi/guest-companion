@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "set-webhook": "tsx --env-file=.env.local scripts/set-webhook.ts"
+    "set-webhook": "tsx --env-file=.env.local scripts/set-webhook.ts",
+    "demo": "tsx scripts/demo.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
