@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-25T00:00:00.000Z",
+  "title": "Design System: Guest Companion (Villa Senja)",
+  "extensions": {
+    "colorMeta": {
+      "accent-pagi": { "role": "primary", "displayName": "Dusk Indigo", "canonical": "#1e2a63", "tonalRamp": ["#0b1030", "#141c4a", "#1e2a63", "#2c3c93", "#5c6bc0", "#8f9bd8", "#c3c9ec", "#e8ebf8"] },
+      "accent-senja": { "role": "primary", "displayName": "Lamp Gold", "canonical": "#f0c14b", "tonalRamp": ["#5a4208", "#8a6410", "#b88619", "#e2a928", "#f0c14b", "#f6d37a", "#fae6ae", "#fdf5dc"] },
+      "madder-pagi": { "role": "secondary", "displayName": "Madder Red", "canonical": "#b53a26", "tonalRamp": ["#3d140c", "#6a2316", "#8f2e1d", "#b53a26", "#d4634f", "#e6917f", "#f2bfb3", "#fae4de"] },
+      "madder-senja": { "role": "secondary", "displayName": "Madder Glow", "canonical": "#ff8a73", "tonalRamp": ["#4a1a12", "#7a2d20", "#b04a38", "#e0644f", "#ff8a73", "#ffab9a", "#ffcbc0", "#ffe9e4"] },
+      "ink-pagi": { "role": "neutral", "displayName": "Night Ink", "canonical": "#0e1433", "tonalRamp": ["#05081a", "#0e1433", "#1b2352", "#343c6b", "#5d6490", "#8e94b5", "#c2c6da", "#e9eaf2"] },
+      "ink-senja": { "role": "neutral", "displayName": "Lantern Cream", "canonical": "#f4f2ea", "tonalRamp": ["#5c5a52", "#7d7b72", "#a09e95", "#c9cce6", "#dcdad1", "#e8e6dd", "#f4f2ea", "#faf9f4"] },
+      "sky-top-senja": { "role": "neutral", "displayName": "Deep Dusk", "canonical": "#151b4f", "tonalRamp": ["#070a22", "#0b1030", "#0f1540", "#151b4f", "#252d6b", "#3d4687", "#6770a8", "#a0a6cc"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Room number at the top of the guest page." },
+      "headline": { "displayName": "Headline", "purpose": "Page and status titles." },
+      "title": { "displayName": "Title", "purpose": "Service row names and primary button labels." },
+      "body": { "displayName": "Body", "purpose": "Hints, notes and form text at 18px minimum on the guest surface." },
+      "label": { "displayName": "Label", "purpose": "Form labels and step labels." }
+    },
+    "shadows": [
+      { "name": "glass-lift", "value": "0 14px 34px -10px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight), inset 0 0 0 1px var(--glass-edge)", "purpose": "Top bar and content sheets." },
+      { "name": "button-lift", "value": "0 8px 20px -8px var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.35)", "purpose": "Primary button." },
+      { "name": "tube-well", "value": "inset 0 2px 4px rgba(0,0,0,0.18), inset 0 -1px 0 var(--glass-highlight)", "purpose": "Recessed status tube." }
+    ],
+    "motion": [
+      { "name": "tube-fill", "value": "clip-path 800ms cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Status tube fill moving left to right." },
+      { "name": "press", "value": "filter 160ms ease-out, transform 160ms ease-out", "purpose": "Primary button press feedback." },
+      { "name": "chevron-turn", "value": "transform 200ms", "purpose": "Accordion chevron rotating 90 degrees." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-width send / apply action in a vertical indigo gradient with a soft lift.",
+      "html": "<button class=\"ds-btn-primary\">Kirim</button>",
+      "css": ".ds-btn-primary { height: 56px; width: 100%; padding: 0 24px; border: 0; border-radius: 12px; background: linear-gradient(180deg, #2c3c93 0%, #1e2a63 100%); color: #f4f2ea; font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-size: 1.25rem; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px -8px rgba(40,50,110,0.28), inset 0 1px 0 rgba(255,255,255,0.35); transition: filter 160ms ease-out, transform 160ms ease-out; } .ds-btn-primary:hover { background: linear-gradient(180deg, #34469f 0%, #243170 100%); } .ds-btn-primary:active { transform: translateY(1px) scale(0.995); } .ds-btn-primary:focus-visible { outline: 3px solid #1e2a63; outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Control",
+      "kind": "button",
+      "refersTo": "stepper-button",
+      "description": "Translucent bordered control for admin links and the language switch.",
+      "html": "<button class=\"ds-btn-control\">Cetak QR</button>",
+      "css": ".ds-btn-control { min-height: 48px; padding: 0 16px; border: 1px solid rgba(30,42,99,0.72); border-radius: 12px; background: rgba(255,255,255,0.75); color: #0e1433; font-size: 1rem; font-weight: 700; cursor: pointer; } .ds-btn-control:hover { border-color: #1e2a63; } .ds-btn-control:focus-visible { outline: 3px solid #1e2a63; outline-offset: 3px; }"
+    },
+    {
+      "name": "Quantity Stepper",
+      "kind": "custom",
+      "refersTo": "stepper-button",
+      "description": "Two 56px buttons around a large numeral for towel quantity (1 to 5).",
+      "html": "<div class=\"ds-stepper\"><button class=\"ds-step\" aria-label=\"Kurangi\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></svg></button><output class=\"ds-qty\">2</output><button class=\"ds-step\" aria-label=\"Tambah\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button></div>",
+      "css": ".ds-stepper { display: flex; align-items: center; gap: 16px; } .ds-step { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border: 1px solid rgba(30,42,99,0.72); border-radius: 12px; background: rgba(255,255,255,0.75); color: #0e1433; cursor: pointer; transition: border-color 150ms; } .ds-step:hover { border-color: #1e2a63; } .ds-step:focus-visible { outline: 3px solid #1e2a63; outline-offset: 3px; } .ds-qty { width: 56px; text-align: center; font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-size: 2.25rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #0e1433; }"
+    },
+    {
+      "name": "Note Field",
+      "kind": "input",
+      "refersTo": "glass-sheet",
+      "description": "Translucent textarea with a visible label and character counter.",
+      "html": "<label class=\"ds-label\" for=\"ds-note\">Catatan (opsional)</label><textarea id=\"ds-note\" class=\"ds-input\" rows=\"3\" placeholder=\"Tulis catatan\"></textarea>",
+      "css": ".ds-label { display: block; margin-bottom: 8px; font-size: 1.125rem; font-weight: 700; color: #0e1433; } .ds-input { width: 100%; padding: 12px 16px; border: 1px solid rgba(30,42,99,0.72); border-radius: 12px; background: rgba(255,255,255,0.75); color: #0e1433; font-family: 'Atkinson Hyperlegible Next', ui-sans-serif, system-ui, sans-serif; font-size: 1.125rem; resize: vertical; caret-color: #1e2a63; } .ds-input::placeholder { color: #343c6b; } .ds-input:focus { border-color: #1e2a63; outline: 3px solid #1e2a63; outline-offset: 3px; }"
+    },
+    {
+      "name": "Service Row",
+      "kind": "nav",
+      "refersTo": "glass-sheet",
+      "description": "Accordion row: icon, name, hint, and a chevron that turns when open.",
+      "html": "<button class=\"ds-row\" aria-expanded=\"false\"><span class=\"ds-row-icon\"><svg width=\"34\" height=\"34\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 18V9l8-5 8 5v9\"/><path d=\"M9 18v-5h6v5\"/></svg></span><span class=\"ds-row-text\"><span class=\"ds-row-name\">Bersihkan kamar</span><span class=\"ds-row-hint\">Housekeeping datang ke kamar</span></span><svg class=\"ds-row-chev\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-row { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 88px; padding: 20px 4px; border: 0; border-radius: 16px; background: transparent; text-align: left; cursor: pointer; color: #0e1433; } .ds-row-icon { color: #1e2a63; flex-shrink: 0; } .ds-row-text { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; } .ds-row-name { font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-size: 1.4rem; font-weight: 700; line-height: 1.25; } .ds-row-hint { font-size: 1.125rem; color: #343c6b; } .ds-row-chev { flex-shrink: 0; transition: transform 200ms; } .ds-row[aria-expanded=true] .ds-row-chev { transform: rotate(90deg); } .ds-row:focus-visible { outline: 3px solid #1e2a63; outline-offset: 3px; }"
+    },
+    {
+      "name": "Glass Sheet",
+      "kind": "card",
+      "refersTo": "glass-sheet",
+      "description": "Frosted content sheet over the dusk sky: blur, bright top edge, long soft shadow.",
+      "html": "<div class=\"ds-sky\"><div class=\"ds-glass\"><h2 class=\"ds-glass-title\">Status permintaan</h2><p class=\"ds-glass-body\">Handuk tambahan ×2</p></div></div>",
+      "css": ".ds-sky { padding: 24px; border-radius: 28px; background: radial-gradient(60% 60% at 88% 0%, rgba(255,196,110,0.8), transparent 70%), radial-gradient(60% 60% at 8% 60%, rgba(255,150,128,0.5), transparent 72%), linear-gradient(180deg, #eceffb 0%, #e4e7f4 100%); } .ds-glass { padding: 24px; border: 1px solid rgba(255,255,255,0.95); border-radius: 24px; background: linear-gradient(180deg, rgba(255,255,255,0.55), transparent 38%), rgba(255,255,255,0.7); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); box-shadow: 0 14px 34px -10px rgba(40,50,110,0.28), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(14,20,51,0.1); color: #0e1433; } .ds-glass-title { margin: 0; font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-size: 2rem; font-weight: 800; line-height: 1.25; } .ds-glass-body { margin: 8px 0 0; font-size: 1.125rem; color: #343c6b; }"
+    },
+    {
+      "name": "Status Tube",
+      "kind": "custom",
+      "refersTo": "glass-sheet",
+      "description": "Signature tracker step: a mark, a label and a glass tube filled with rising light.",
+      "html": "<div class=\"ds-step-item\"><div class=\"ds-step-head\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12l5 5 9-10\"/></svg><span>Diterima</span></div><div class=\"ds-tube\"><div class=\"ds-tube-fill\"></div></div></div>",
+      "css": ".ds-step-item { display: flex; flex-direction: column; gap: 6px; color: #0e1433; } .ds-step-head { display: flex; align-items: center; gap: 8px; font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-size: 1.25rem; font-weight: 700; } .ds-tube { position: relative; height: 16px; border: 1px solid rgba(30,42,99,0.6); border-radius: 999px; overflow: hidden; background: rgba(14,20,51,0.07); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.18), inset 0 -1px 0 rgba(255,255,255,0.9); } .ds-tube-fill { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #2c3c93, #8a63d2); box-shadow: 0 4px 14px rgba(44,60,147,0.4); clip-path: inset(0 55% 0 0 round 999px); transition: clip-path 800ms cubic-bezier(0.16, 1, 0.3, 1); }"
+    },
+    {
+      "name": "Top Bar with Weave",
+      "kind": "nav",
+      "refersTo": "glass-bar",
+      "description": "Floating glass strip with the property name and the songket ribbon at its base.",
+      "html": "<header class=\"ds-bar\"><div class=\"ds-bar-row\"><p class=\"ds-bar-name\">Villa Senja</p><button class=\"ds-pill\">EN</button></div><div class=\"ds-weave\"></div></header>",
+      "css": ".ds-bar { overflow: hidden; border: 1px solid rgba(255,255,255,0.95); border-radius: 16px; background: linear-gradient(180deg, rgba(255,255,255,0.55), transparent 38%), rgba(255,255,255,0.62); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); box-shadow: 0 14px 34px -10px rgba(40,50,110,0.28), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 0 0 1px rgba(14,20,51,0.1); color: #0e1433; } .ds-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 8px 16px; } .ds-bar-name { margin: 0; font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-size: 1.125rem; font-weight: 600; } .ds-pill { min-height: 48px; min-width: 56px; padding: 0 16px; border: 1px solid rgba(30,42,99,0.72); border-radius: 999px; background: rgba(255,255,255,0.75); color: #0e1433; font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-size: 1.125rem; font-weight: 700; cursor: pointer; } .ds-weave { height: 8px; background: linear-gradient(135deg, rgba(255,196,110,0.8) 25%, transparent 25%) -4px 0 / 8px 8px, linear-gradient(225deg, rgba(255,196,110,0.8) 25%, transparent 25%) -4px 0 / 8px 8px, linear-gradient(315deg, #b53a26 25%, transparent 25%) 0 0 / 8px 8px, linear-gradient(45deg, #b53a26 25%, transparent 25%) 0 0 / 8px 8px, #1e2a63; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Kaca Senja",
+    "overview": "A pane of glass held up to a dusk sky. The page is the sky, a fixed, still wash of indigo, ember and gold painted from gradients alone, and every working surface is frosted glass laid over it. The theme was pinned by the user in their own words (a premium look built on a glass theme). It is a new world, not a descendant of any earlier direction. Only one thing carries over from before: a thin songket ribbon, the \"weave\", at the foot of the top bar.\n\nThe system is calm, large and quiet. Text is set big for guests of every age who are standing in a room with a phone. Dark is the default mood (the dusk, \"senja\", scheme follows the device when the guest is in the room at night); light is a morning, \"pagi\", scheme of the same sky. Depth comes from blur, a bright top edge and a soft long shadow, never from heavy borders or hard shadows.",
+    "keyCharacteristics": [
+      "One fixed, static sky layer behind everything; no animation on it.",
+      "Glass is rationed: top bar, service sheet (and status sheet, admin filter and table sheets), and the status tubes.",
+      "Large type (18px base) and large touch targets (56px primary, 48px minimum).",
+      "Two schemes, light \"pagi\" and dark \"senja\", switched by prefers-color-scheme; components only read semantic tokens.",
+      "Status never rests on color alone: every state has a distinct mark and a text label."
+    ],
+    "rules": [
+      { "name": "The Semantic Token Rule", "body": "Components never use raw hex. They read ink, ink-soft, accent, madder, control and the glass tokens, which is what lets both schemes work with no per-component branching.", "section": "colors" },
+      { "name": "The One Warm Voice Rule", "body": "Warmth (gold, ember) is the accent in senja and the sky in pagi. Madder red is reserved for failure and lateness; never use it decoratively.", "section": "colors" },
+      { "name": "The Reading Size Rule", "body": "Body copy is never below 18px on the guest surface. Large size is the accessibility strategy, not a stylistic choice.", "section": "typography" },
+      { "name": "The Display-For-Action Rule", "body": "Bricolage carries names, numbers and verbs (room, headings, buttons, step names); Atkinson carries everything the guest reads or types.", "section": "typography" },
+      { "name": "The Three Panes Rule", "body": "Glass appears on the top bar, the content sheet (service list, status, invalid-QR notice, admin table and filter bar) and the status tubes. Nothing else is frosted; controls inside a sheet use a plain translucent control fill, not nested glass.", "section": "elevation" },
+      { "name": "The Solid Fallback Rule", "body": "Without backdrop-filter support, or under prefers-reduced-transparency: reduce, glass becomes the opaque Solid Glass color with no blur. Content must stay legible in that state.", "section": "elevation" },
+      { "name": "The Soft Shadow Rule", "body": "Shadows are long, blurred and tinted by the sky. No hard offset shadows.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do read color only through semantic tokens so both pagi and senja render correctly.",
+      "Do keep body text at 18px or larger on the guest surface and primary targets at 56px.",
+      "Do pair every status and error color with a mark and a text label.",
+      "Do keep the sky layer fixed and static, painted from gradients.",
+      "Do provide the solid fallback for glass, and a reduced-motion path for the tube fill, chevron and button transitions.",
+      "Do keep admin and print surfaces inside the same world: same glass, same tokens, white-paper override only for print."
+    ],
+    "donts": [
+      "Don't add glass to a fourth kind of surface, or nest glass inside glass.",
+      "Don't use hard offset shadows or heavy outlines for depth.",
+      "Don't use madder red as decoration; it means failure or lateness.",
+      "Don't introduce a third typeface or swap in a system display face.",
+      "Don't animate the sky, or add motion beyond the tube fill, chevron turn and press feedback.",
+      "Don't show department labels in the guest UI (removed in the finish review); department appears only in admin.",
+      "Don't rely on color alone, or on blur alone, to carry meaning or contrast."
+    ]
+  }
+}
