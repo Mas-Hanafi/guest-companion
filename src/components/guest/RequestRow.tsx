@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import type { MessageKey } from '@/i18n/messages';
-import { MAX_NOTE_LENGTH, QTY_MAX, QTY_MIN, TYPE_TO_DEPARTMENT } from '@/lib/constants';
+import { MAX_NOTE_LENGTH, QTY_MAX, QTY_MIN } from '@/lib/constants';
 import type { RequestType } from '@/lib/types';
 import { ChevronIcon, MinusIcon, PlusIcon, RequestIcon } from './icons';
 
@@ -15,8 +15,6 @@ type Props = {
   onSubmit: (input: SubmitInput) => Promise<string | null>;
   t: (key: MessageKey) => string;
 };
-
-const DEPARTMENT_LABEL = { housekeeping: 'Housekeeping', fbs: 'FBS' } as const;
 
 const stepperButton =
   'inline-flex h-14 w-14 items-center justify-center rounded-xl border border-control-border bg-control text-ink transition-colors hover:border-accent disabled:opacity-40';
@@ -70,12 +68,9 @@ export function RequestRow({ type, isOpen, onToggle, onSubmit, t }: Props) {
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="font-display text-[1.4rem] font-bold leading-tight text-ink">{t(`type_${type}` as MessageKey)}</span>
-          <span className="text-base text-ink-soft">{t(`type_${type}_hint` as MessageKey)}</span>
-          <span className="mt-1 self-start rounded-full bg-tab px-3 py-0.5 text-sm font-semibold text-on-tab">
-            {DEPARTMENT_LABEL[TYPE_TO_DEPARTMENT[type]]}
-          </span>
+          <span className="text-lg text-ink-soft">{t(`type_${type}_hint` as MessageKey)}</span>
         </span>
-        <ChevronIcon className={`shrink-0 text-ink transition-transform duration-200 ${isOpen ? 'rotate-90' : ''}`} />
+        <ChevronIcon className={`shrink-0 text-ink transition-transform duration-200 motion-reduce:transition-none ${isOpen ? 'rotate-90' : ''}`} />
       </button>
 
       {isOpen && (
@@ -132,7 +127,7 @@ export function RequestRow({ type, isOpen, onToggle, onSubmit, t }: Props) {
               onChange={(e) => setNote(e.target.value)}
               className="w-full resize-y rounded-xl border border-control-border bg-control px-4 py-3 text-lg text-ink placeholder:text-ink-soft focus:border-accent"
             />
-            <p className="self-end text-sm tabular-nums text-ink-soft" aria-hidden="true">
+            <p className="self-end text-base tabular-nums text-ink-soft" aria-hidden="true">
               {note.length}/{MAX_NOTE_LENGTH}
             </p>
           </div>

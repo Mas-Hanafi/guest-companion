@@ -39,7 +39,10 @@ export function StatusTracker({ status, t }: Props) {
             <span className="inline-flex h-7 w-7 items-center justify-center" aria-hidden="true">
               <Mark state={state} />
             </span>
-            <span>{state === 'failed' ? t('status_failed') : t(STEP_LABEL[key])}</span>
+            <span>
+              {state === 'failed' ? t('status_failed') : t(STEP_LABEL[key])}
+              <span className="sr-only">, {t(`stepState_${state}` as MessageKey)}</span>
+            </span>
           </div>
           <div className="tube" data-state={state} aria-hidden="true">
             <div className="tube-fill" />

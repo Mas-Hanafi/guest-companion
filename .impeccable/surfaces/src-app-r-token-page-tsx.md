@@ -19,7 +19,7 @@ OWN-WORLD: Langit senja di balik kaca. Latar tetap (fixed) berlapis radial: mata
 
 STORY: Tamu merasa ini properti yang dirawat: kamar besar di atas langit senja, satu lembar kaca berisi lima layanan. Percaya bahwa permintaan tercatat karena tabung status menyala berurutan dan memakai tanda tetap, bukan warna saja. Bertindak: ketuk baris, isi bila perlu, Kirim, lihat tabung terisi sampai Selesai.
 
-FIRST VIEWPORT: 375x700. Bilah kaca melayang di atas (tinggi 64px, margin 12px): "Villa Senja" kiri, pil bahasa EN/ID 48px kanan, pita songket 8px di dasar bilah. Langsung di atas langit tanpa panel: "Kamar 101" 40px dan judul "Butuh apa?" 32px. Di bawahnya satu lembar kaca besar penuh lebar berisi lima baris layanan (minimal 84px), dipisah garis halus putih alfa 0.12: ikon 32px emas, nama 22px tebal, petunjuk 16px, pil departemen kaca kecil. Tombol utama (Kirim) 56px penuh lebar di dalam panel form yang terbuka di dalam lembar.
+FIRST VIEWPORT: 375x700. Bilah kaca melayang di atas (tinggi 64px, margin 12px): "Villa Senja" kiri, pil bahasa EN/ID 48px kanan, pita songket 8px di dasar bilah. Langsung di atas langit tanpa panel: "Kamar 101" 40px dan judul "Butuh apa?" 32px. Di bawahnya satu lembar kaca besar penuh lebar berisi lima baris layanan (minimal 84px), dipisah garis halus putih alfa 0.12: ikon 32px emas, nama 22px tebal, petunjuk 18px. Tanpa pil departemen: itu istilah staf dan tidak membantu keputusan tamu (hasil finish review). Tombol utama (Kirim) 56px penuh lebar di dalam panel form yang terbuka di dalam lembar.
 
 FORM: Pinned oleh pengguna dengan kata-kata: "buat tampilannya premium kami bisa gunakan glass theme". seed: none (pinned)
 

@@ -31,11 +31,13 @@
 
   /* kaca */
   --glass: rgba(255, 255, 255, 0.62);
-  --glass-strong: rgba(255, 255, 255, 0.8);
+  --glass-strong: rgba(255, 255, 255, 0.7);
   --glass-solid: #f7f5f1;
   --glass-border: rgba(255, 255, 255, 0.95);
   --glass-edge: rgba(14, 20, 51, 0.1);
   --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-sheen: rgba(255, 255, 255, 0.55);
+  --sky-pool: rgba(255, 170, 120, 0.5);
   --glass-shadow: rgba(40, 50, 110, 0.28);
   --divider: rgba(14, 20, 51, 0.14);
   --panel: rgba(255, 255, 255, 0.7);
@@ -52,13 +54,13 @@
   --btn-bg-hover: linear-gradient(180deg, #34469f 0%, #243170 100%);
   --btn-ink: #f4f2ea;
   --control-bg: rgba(255, 255, 255, 0.75);
-  --control-border: rgba(30, 42, 99, 0.45);
+  --control-border: rgba(30, 42, 99, 0.72);
   --tab-bg: rgba(30, 42, 99, 0.1);
   --tab-ink: #1e2a63;
 
   /* pelacak */
   --tube-bg: rgba(14, 20, 51, 0.07);
-  --tube-border: rgba(30, 42, 99, 0.35);
+  --tube-border: rgba(30, 42, 99, 0.6);
   --fill-a: #2c3c93;
   --fill-b: #8a63d2;
   --fill-glow: rgba(44, 60, 147, 0.4);
@@ -75,11 +77,13 @@
     --sky-deep: rgba(44, 60, 147, 0.85);
 
     --glass: rgba(22, 30, 84, 0.55);
-    --glass-strong: rgba(14, 20, 62, 0.74);
+    --glass-strong: rgba(14, 20, 62, 0.6);
     --glass-solid: #151b4f;
     --glass-border: rgba(255, 255, 255, 0.2);
     --glass-edge: rgba(0, 0, 0, 0.35);
-    --glass-highlight: rgba(255, 255, 255, 0.14);
+    --glass-highlight: rgba(255, 255, 255, 0.2);
+    --glass-sheen: rgba(255, 255, 255, 0.1);
+    --sky-pool: rgba(224, 100, 79, 0.4);
     --glass-shadow: rgba(3, 5, 24, 0.6);
     --divider: rgba(255, 255, 255, 0.13);
     --panel: rgba(255, 255, 255, 0.07);
@@ -146,6 +150,7 @@ body::before {
   background:
     radial-gradient(60% 42% at 88% 6%, var(--sky-sun), transparent 70%),
     radial-gradient(55% 38% at 8% 32%, var(--sky-warm), transparent 72%),
+    radial-gradient(60% 26% at 72% 46%, var(--sky-pool), transparent 72%),
     radial-gradient(80% 50% at 50% 104%, var(--sky-deep), transparent 72%);
 }
 
@@ -165,7 +170,6 @@ h3 {
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 textarea,
 input {
@@ -185,7 +189,7 @@ button:disabled {
 /* Kaca. Dipakai tepat di tiga tempat: bilah atas, lembar layanan, tabung pelacak. */
 .glass,
 .glass-strong {
-  background: var(--glass);
+  background: linear-gradient(180deg, var(--glass-sheen), transparent 38%), var(--glass);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   backdrop-filter: blur(22px) saturate(160%);
   border: 1px solid var(--glass-border);
@@ -195,7 +199,7 @@ button:disabled {
     inset 0 0 0 1px var(--glass-edge);
 }
 .glass-strong {
-  background: var(--glass-strong);
+  background: linear-gradient(180deg, var(--glass-sheen), transparent 38%), var(--glass-strong);
 }
 
 /* Tanpa dukungan blur, atau pengguna meminta transparansi dikurangi: kaca menjadi permukaan solid. */
@@ -238,7 +242,11 @@ button:disabled {
   border-radius: 999px;
   overflow: hidden;
   background: var(--tube-bg);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.18),
+    inset 0 -1px 0 var(--glass-highlight);
 }
 .tube-fill {
   position: absolute;
