@@ -16,6 +16,10 @@ export class InMemoryRepo implements Repo {
     return null;
   }
 
+  async listRooms(): Promise<Room[]> {
+    return [...this.rooms.values()].sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+  }
+
   async listRequestsSince(roomId: string, sinceIso: string): Promise<RequestRow[]> {
     return [...this.rows.values()].filter((r) => r.roomId === roomId && r.createdAt >= sinceIso).map((r) => ({ ...r }));
   }

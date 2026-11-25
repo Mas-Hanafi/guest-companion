@@ -292,3 +292,31 @@ button:disabled {
     scroll-behavior: auto !important;
   }
 }
+
+/* Cetak QR: kertas putih, dua kolom, kartu tidak terpotong antar halaman. */
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+  }
+  body::before,
+  .no-print {
+    display: none !important;
+  }
+  .qr-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .qr-card {
+    break-inside: avoid;
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid #000;
+    box-shadow: none;
+    color: #000;
+  }
+  .qr-card p {
+    color: #000;
+  }
+}

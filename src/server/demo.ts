@@ -3,6 +3,10 @@ import type { Container } from './handlers';
 import { InMemoryRepo } from './repo.memory';
 import type { TelegramApi } from './telegram';
 
+/** Hanya untuk mode demo lokal. Jangan dipakai di mana pun yang dapat diakses orang lain. */
+export const DEMO_ADMIN_PASSWORD = 'demo-admin';
+export const DEMO_COOKIE_SECRET = 'demo-cookie-secret-not-for-production';
+
 /** Tiga kamar demo. Token sengaja mudah dibaca dan hanya berlaku di mode demo. */
 export const DEMO_ROOMS: Room[] = [101, 102, 103].map((n) => ({
   id: `demo-room-${n}`,
@@ -40,6 +44,9 @@ export function createDemoContainer(log: (line: string) => void = console.info):
       telegramWebhookSecret: 'demo-webhook-secret',
       cronSecret: 'demo-cron-secret',
       statsToken: 'demo-stats-token',
+      adminPassword: DEMO_ADMIN_PASSWORD,
+      cookieSecret: DEMO_COOKIE_SECRET,
+      appBaseUrl: 'http://localhost:3300',
     },
   };
 }

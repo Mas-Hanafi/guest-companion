@@ -67,3 +67,27 @@ export function parseLogFilter(params: RawParams, now: Date): AdminFilter {
     ...(STATUSES.includes(status as Status) ? { status: status as Status } : {}),
   };
 }
+
+const PUBLIC_ADMIN_PATHS = ['/admin/login', '/api/admin/login'];
+
+function isAdminPath(pathname: string): boolean {
+  return ['/admin', '/api/admin'].some((base) => pathname === base || pathname.startsWith(`${base}/`));
+}
+
+/** Keputusan penjaga rute: halaman admin tanpa sesi diarahkan ke login; login itu sendiri selalu boleh. */
+export function adminRouteAction(pathname: string, authed: boolean): 'allow' | 'login' {
+  if (!isAdminPath(pathname)) return 'allow';
+  if (PUBLIC_ADMIN_PATHS.includes(pathname)) return 'allow';
+  return authed ? 'allow' : 'login';
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+/** "25 Nov, 10:04" dalam WIB. */
+export function formatWib(iso: string): string {
+  const d = new Date(Date.parse(iso) + WIB_OFFSET_MS);
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${hh}:${mm}`;
+}

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { signCookie } from '../src/lib/auth';
 import {
   ADMIN_COOKIE_MAX_AGE_S,
+  adminRouteAction,
+  formatWib,
   isAdminAuthed,
   loginResponseFor,
   parseLogFilter,
@@ -112,5 +114,43 @@ describe('parseLogFilter', () => {
 
   it('takes the first value when a parameter is repeated', () => {
     expect(parseLogFilter({ department: ['fbs', 'housekeeping'] }, NOW).department).toBe('fbs');
+  });
+});
+
+describe('adminRouteAction', () => {
+  it('lets the login page and login API through without a session', () => {
+    expect(adminRouteAction('/admin/login', false)).toBe('allow');
+    expect(adminRouteAction('/api/admin/login', false)).toBe('allow');
+  });
+
+  it('sends unauthenticated visitors of any other admin path to login', () => {
+    for (const path of ['/admin', '/admin/', '/admin/qr', '/admin/anything/else', '/api/admin/logout']) {
+      expect(adminRouteAction(path, false)).toBe('login');
+    }
+  });
+
+  it('allows authenticated visitors everywhere under admin', () => {
+    for (const path of ['/admin', '/admin/qr', '/admin/login']) {
+      expect(adminRouteAction(path, true)).toBe('allow');
+    }
+  });
+
+  it('does not treat look-alike paths as admin', () => {
+    expect(adminRouteAction('/administrator', false)).toBe('allow');
+    expect(adminRouteAction('/r/admin', false)).toBe('allow');
+  });
+});
+
+describe('formatWib', () => {
+  it('formats a UTC instant as WIB day, month and time', () => {
+    expect(formatWib('2026-11-25T03:04:00.000Z')).toBe('25 Nov, 10:04');
+  });
+
+  it('rolls over to the next WIB day after 17:00 UTC', () => {
+    expect(formatWib('2026-11-30T17:30:00.000Z')).toBe('1 Des, 00:30');
+  });
+
+  it('zero-pads hours and minutes', () => {
+    expect(formatWib('2026-01-02T17:05:00.000Z')).toBe('3 Jan, 00:05');
   });
 });

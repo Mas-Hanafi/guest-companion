@@ -1,3 +1,4 @@
+import { ADMIN_COOKIE_MAX_AGE_S, ADMIN_COOKIE_NAME, loginResponseFor } from '../lib/admin';
 import { safeEqual } from '../lib/auth';
 import { toWibDate } from '../lib/stats';
 import type { AppEnv } from './env';
@@ -6,7 +7,10 @@ import { buildStats, createRequest, getRequestStatus, handleCallback, sendDueRem
 /** Semua dependensi rute. Pada produksi dirakit `container.ts`; pada tes diisi palsu. */
 export type Container = {
   deps: Deps;
-  env: Pick<AppEnv, 'telegramWebhookSecret' | 'cronSecret' | 'statsToken'>;
+  env: Pick<
+    AppEnv,
+    'telegramWebhookSecret' | 'cronSecret' | 'statsToken' | 'adminPassword' | 'cookieSecret' | 'appBaseUrl'
+  >;
 };
 
 const MAX_BODY_CHARS = 4096;
@@ -102,4 +106,49 @@ export async function statsHandler(req: Request, c: Container): Promise<Response
   }
   const date = param ?? toWibDate(new Date(c.deps.now().getTime() - DAY_MS));
   return Response.json(await buildStats(c.deps, date));
+}
+
+const MAX_PASSWORD_CHARS = 200;
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+/** Permintaan lintas-origin ke endpoint admin ditolak (perlindungan CSRF selain SameSite=Strict). */
+function isCrossOrigin(req: Request): boolean {
+  const origin = req.headers.get('origin');
+  if (!origin) return false;
+  try {
+    return new URL(origin).host !== new URL(req.url).host;
+  } catch {
+    return true;
+  }
+}
+
+function sessionCookie(value: string, maxAge: number, req: Request): string {
+  const secure = new URL(req.url).protocol === 'https:' ? '; Secure' : '';
+  return `${ADMIN_COOKIE_NAME}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Strict${secure}`;
+}
+
+const redirect = (location: string, cookie?: string) =>
+  new Response(null, { status: 303, headers: { Location: location, ...(cookie ? { 'Set-Cookie': cookie } : {}) } });
+
+/** Login admin dari formulir. Kegagalan menunggu `failDelayMs` agar tebak-tebakan password melambat. */
+export async function adminLoginHandler(req: Request, c: Container, failDelayMs = 500): Promise<Response> {
+  if (isCrossOrigin(req)) return Response.json({ error: 'forbidden' }, { status: 403 });
+  let password = '';
+  try {
+    const value = (await req.formData()).get('password');
+    if (typeof value === 'string') password = value.slice(0, MAX_PASSWORD_CHARS);
+  } catch {
+    // badan bukan formulir: dianggap login gagal
+  }
+  const result = loginResponseFor(password, c.env.adminPassword, c.env.cookieSecret, c.deps.now());
+  if (!result.ok) {
+    await sleep(failDelayMs);
+    return redirect('/admin/login?error=1');
+  }
+  return redirect('/admin', sessionCookie(result.cookie, ADMIN_COOKIE_MAX_AGE_S, req));
+}
+
+export async function adminLogoutHandler(req: Request, _c: Container): Promise<Response> {
+  if (isCrossOrigin(req)) return Response.json({ error: 'forbidden' }, { status: 403 });
+  return redirect('/admin/login', sessionCookie('', 0, req));
 }

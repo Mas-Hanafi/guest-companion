@@ -73,6 +73,14 @@ export class SupabaseRepo implements Repo {
     return data ? { id: data.id, number: data.number, qrToken: data.qr_token } : null;
   }
 
+  async listRooms(): Promise<Room[]> {
+    const { data, error } = await this.db.from('rooms').select('id, number, qr_token').order('number');
+    if (error) fail('listRooms', error);
+    return (data ?? [])
+      .map((r) => ({ id: r.id as string, number: r.number as string, qrToken: r.qr_token as string }))
+      .sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+  }
+
   async listRequestsSince(roomId: string, sinceIso: string): Promise<RequestRow[]> {
     const { data, error } = await this.db.from('requests').select(SELECT).eq('room_id', roomId).gte('created_at', sinceIso);
     if (error) fail('listRequestsSince', error);

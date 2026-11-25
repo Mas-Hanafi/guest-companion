@@ -51,6 +51,11 @@ describe('InMemoryRepo', () => {
     await expect(repo.insertRequest(ROOM.id, base, plus(4))).resolves.toBeDefined();
   });
 
+  it('listRooms returns every room sorted by number', async () => {
+    const r = new InMemoryRepo([ROOM2, ROOM]);
+    expect((await r.listRooms()).map((x) => x.number)).toEqual(['101', '102']);
+  });
+
   it('getRequest returns null for unknown id', async () => {
     expect(await repo.getRequest('nope')).toBeNull();
   });

@@ -102,3 +102,10 @@ export const RingIcon = (p: IconProps) => (
     <circle cx="12" cy="12" r="6" />
   </Svg>
 );
+
+export const WarnIcon = (p: IconProps) => (
+  <Svg size={20} {...p}>
+    <path d="M12 4l9 16H3z" />
+    <path d="M12 10v4M12 17.2h.01" />
+  </Svg>
+);

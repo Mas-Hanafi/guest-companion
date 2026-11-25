@@ -24,6 +24,8 @@ export type NewRequestRecord = {
  */
 export interface Repo {
   findRoomByToken(token: string): Promise<Room | null>;
+  /** Semua kamar, urut nomor. Untuk halaman cetak QR admin. */
+  listRooms(): Promise<Room[]>;
   listRequestsSince(roomId: string, sinceIso: string): Promise<RequestRow[]>;
   insertRequest(roomId: string, input: NewRequestRecord, createdAtIso: string): Promise<RequestRow>;
   setTelegramMessage(id: string, chatId: string, messageId: number): Promise<void>;

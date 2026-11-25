@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Room } from '../src/lib/types';
+import { isAdminAuthed } from '../src/lib/admin';
 import {
+  adminLoginHandler,
+  adminLogoutHandler,
   authorizeBearer,
   authorizeTelegramSecret,
   cronRemindersHandler,
@@ -34,7 +37,14 @@ beforeEach(() => {
       now: () => new Date(clock.t),
       config: { chatByDepartment: { housekeeping: HK, fbs: FBS }, allowedChatIds: [HK, FBS] },
     },
-    env: { telegramWebhookSecret: 'hook-secret', cronSecret: 'cron-secret', statsToken: 'stats-secret' },
+    env: {
+      telegramWebhookSecret: 'hook-secret',
+      cronSecret: 'cron-secret',
+      statsToken: 'stats-secret',
+      adminPassword: 'pw-secret',
+      cookieSecret: 'cookie-secret-123456789012',
+      appBaseUrl: 'http://localhost',
+    },
   };
 });
 
@@ -214,5 +224,65 @@ describe('POST /api/telegram/webhook', () => {
     const res = await webhookHandler(hook(callback(`acc:${created.id}`, -999), 'hook-secret'), c);
     expect(res.status).toBe(200);
     expect((await repo.getRequest(created.id))?.status).toBe('sent');
+  });
+});
+
+describe('POST /api/admin/login and logout', () => {
+  const loginReq = (body: Record<string, string>, headers: Record<string, string> = {}, url = 'http://localhost/api/admin/login') =>
+    new Request(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', ...headers },
+      body: new URLSearchParams(body).toString(),
+    });
+  const cookieValue = (res: Response) => /gc_admin=([^;]+)/.exec(res.headers.get('set-cookie') ?? '')?.[1];
+
+  it('wrong password redirects back to login with an error and sets no cookie', async () => {
+    const res = await adminLoginHandler(loginReq({ password: 'nope' }), c, 0);
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/admin/login?error=1');
+    expect(res.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('missing password field is treated as a failed login', async () => {
+    const res = await adminLoginHandler(loginReq({}), c, 0);
+    expect(res.headers.get('location')).toBe('/admin/login?error=1');
+    expect(res.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('correct password redirects to /admin with an HttpOnly SameSite=Strict session cookie', async () => {
+    const res = await adminLoginHandler(loginReq({ password: 'pw-secret' }), c, 0);
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/admin');
+    const header = res.headers.get('set-cookie') ?? '';
+    expect(header).toMatch(/HttpOnly/);
+    expect(header).toMatch(/SameSite=Strict/);
+    expect(header).toMatch(/Path=\//);
+    expect(header).not.toMatch(/Secure/); // http lokal
+    expect(isAdminAuthed(cookieValue(res), 'cookie-secret-123456789012', clock.t)).toBe(true);
+  });
+
+  it('adds Secure on https', async () => {
+    const res = await adminLoginHandler(loginReq({ password: 'pw-secret' }, {}, 'https://app.example/api/admin/login'), c, 0);
+    expect(res.headers.get('set-cookie')).toMatch(/Secure/);
+  });
+
+  it('refuses a cross-origin login attempt', async () => {
+    const res = await adminLoginHandler(loginReq({ password: 'pw-secret' }, { origin: 'https://evil.example' }), c, 0);
+    expect(res.status).toBe(403);
+    expect(res.headers.get('set-cookie')).toBeNull();
+  });
+
+  it('accepts a same-origin Origin header', async () => {
+    const res = await adminLoginHandler(loginReq({ password: 'pw-secret' }, { origin: 'http://localhost' }), c, 0);
+    expect(res.status).toBe(303);
+  });
+
+  it('logout clears the cookie and goes to login; cross-origin logout is refused', async () => {
+    const res = await adminLogoutHandler(loginReq({}, {}, 'http://localhost/api/admin/logout'), c);
+    expect(res.status).toBe(303);
+    expect(res.headers.get('location')).toBe('/admin/login');
+    expect(res.headers.get('set-cookie')).toMatch(/Max-Age=0/);
+    const bad = await adminLogoutHandler(loginReq({}, { origin: 'https://evil.example' }, 'http://localhost/api/admin/logout'), c);
+    expect(bad.status).toBe(403);
   });
 });
