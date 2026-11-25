@@ -1,0 +1,37 @@
+import type { Department, RequestRow, RequestType, Room, Status } from '../lib/types';
+
+export type AdminFilter = { sinceIso: string; department?: Department; status?: Status };
+
+export type NewRequestRecord = {
+  type: RequestType;
+  department: Department;
+  quantity: number | null;
+  note: string | null;
+};
+
+/**
+ * Akses data. Semantik wajib:
+ * - `transition` atomik: berhasil hanya bila status saat ini == `from`, selain itu null.
+ * - `markReminded` true hanya untuk pemanggil pertama.
+ * - `listDueReminders`: hanya status `sent`, `remindedAt` kosong, `createdAt <= olderThanIso`.
+ */
+export interface Repo {
+  findRoomByToken(token: string): Promise<Room | null>;
+  listRequestsSince(roomId: string, sinceIso: string): Promise<RequestRow[]>;
+  insertRequest(roomId: string, input: NewRequestRecord, createdAtIso: string): Promise<RequestRow>;
+  setTelegramMessage(id: string, chatId: string, messageId: number): Promise<void>;
+  markFailed(id: string): Promise<void>;
+  transition(
+    id: string,
+    from: Status,
+    to: 'accepted' | 'done',
+    by: string,
+    atIso: string,
+  ): Promise<RequestRow | null>;
+  getRequest(id: string): Promise<RequestRow | null>;
+  listDueReminders(olderThanIso: string): Promise<RequestRow[]>;
+  markReminded(id: string, atIso: string): Promise<boolean>;
+  listForAdmin(filter: AdminFilter): Promise<RequestRow[]>;
+  /** Inklusif `fromIso`, eksklusif `toIso`. */
+  listCreatedBetween(fromIso: string, toIso: string): Promise<RequestRow[]>;
+}
