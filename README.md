@@ -84,6 +84,7 @@ npm run dev -- -p 3300
 - RLS aktif di semua tabel tanpa kebijakan apa pun: browser tidak pernah menyentuh database. Semua akses lewat server dengan `service_role`.
 - Token QR acak 192 bit; token tidak dikenal menampilkan halaman generik yang sama untuk semua kegagalan.
 - Satu permintaan terbuka per kamar dan jenis (dijaga indeks unik di database), maksimal 10 permintaan per kamar per jam.
+- Permintaan yang dibiarkan terbuka lebih dari 6 jam ditutup otomatis (status "Ditutup otomatis") supaya tidak mengunci kamar selamanya.
 - Webhook memeriksa header rahasia Telegram dan hanya menerima callback dari dua grup terdaftar. Transisi status atomik: dua staf yang menekan bersamaan, hanya satu yang menang.
 - Pesan Telegram di-escape (HTML); catatan tamu tidak bisa menyisipkan markup. Pesan error tidak pernah memuat token.
 - Admin: cookie `HttpOnly`, `SameSite=Strict`, kedaluwarsa 12 jam, pemeriksaan Origin, dan jeda 500 ms pada login gagal. `/admin` dijaga dua lapis (`proxy.ts` dan pemeriksaan di setiap halaman).
