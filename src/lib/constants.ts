@@ -1,0 +1,25 @@
+import type { Department, RequestType } from './types';
+
+export const REMINDER_AFTER_MIN = 10;
+export const MAX_PER_HOUR = 10;
+export const MAX_NOTE_LENGTH = 200;
+export const QTY_MIN = 1;
+export const QTY_MAX = 5;
+export const POLL_INTERVAL_MS = 5000;
+export const QR_TOKEN_MIN_LENGTH = 22;
+
+export const REQUEST_TYPES: readonly RequestType[] = [
+  'clean_room',
+  'change_linen',
+  'extra_towel',
+  'extra_bed',
+  'room_service',
+];
+
+export const TYPE_TO_DEPARTMENT: Record<RequestType, Department> = {
+  clean_room: 'housekeeping',
+  change_linen: 'housekeeping',
+  extra_towel: 'housekeeping',
+  extra_bed: 'housekeeping',
+  room_service: 'fbs',
+};
