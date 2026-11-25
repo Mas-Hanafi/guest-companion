@@ -40,6 +40,11 @@ create index requests_status_created_idx on public.requests (status, created_at)
 create index requests_room_created_idx on public.requests (room_id, created_at);
 create index requests_created_idx on public.requests (created_at desc);
 
+-- Satu permintaan terbuka per kamar + jenis: menutup balapan pada pemeriksaan batas laju di aplikasi.
+create unique index requests_one_open_per_room_type
+  on public.requests (room_id, type)
+  where status in ('sent', 'accepted');
+
 alter table public.rooms enable row level security;
 alter table public.requests enable row level security;
 alter table public.app_settings enable row level security;

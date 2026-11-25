@@ -1,5 +1,12 @@
 import type { Department, RequestRow, RequestType, Room, Status } from '../lib/types';
 
+/** Dilempar `insertRequest` bila kamar itu sudah punya permintaan terbuka (sent/accepted) berjenis sama. */
+export class DuplicateOpenRequestError extends Error {
+  constructor() {
+    super('open request of the same type already exists for this room');
+  }
+}
+
 export type AdminFilter = { sinceIso: string; department?: Department; status?: Status };
 
 export type NewRequestRecord = {

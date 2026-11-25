@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { RequestRow, Room, Status } from '../lib/types';
-import type { AdminFilter, NewRequestRecord, Repo } from './repo';
+import { DuplicateOpenRequestError, type AdminFilter, type NewRequestRecord, type Repo } from './repo';
 
 /** Implementasi memori untuk tes. Operasi cek-lalu-ubah berjalan sinkron sehingga atomik. */
 export class InMemoryRepo implements Repo {
@@ -23,6 +23,10 @@ export class InMemoryRepo implements Repo {
   async insertRequest(roomId: string, input: NewRequestRecord, createdAtIso: string): Promise<RequestRow> {
     const room = this.rooms.get(roomId);
     if (!room) throw new Error(`room not found: ${roomId}`);
+    const hasOpen = [...this.rows.values()].some(
+      (r) => r.roomId === roomId && r.type === input.type && (r.status === 'sent' || r.status === 'accepted'),
+    );
+    if (hasOpen) throw new DuplicateOpenRequestError();
     const row: RequestRow = {
       id: randomUUID(),
       roomId,

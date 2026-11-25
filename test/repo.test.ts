@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { DuplicateOpenRequestError } from '../src/server/repo';
 import { InMemoryRepo } from '../src/server/repo.memory';
 import type { Room } from '../src/lib/types';
 
@@ -33,6 +34,23 @@ describe('InMemoryRepo', () => {
     });
   });
 
+  it('insertRequest rejects a second open request of the same type for the same room', async () => {
+    await repo.insertRequest(ROOM.id, base, T0);
+    await expect(repo.insertRequest(ROOM.id, base, plus(1))).rejects.toBeInstanceOf(DuplicateOpenRequestError);
+    // jenis lain atau kamar lain tetap boleh
+    await expect(repo.insertRequest(ROOM.id, { ...base, type: 'extra_bed' }, plus(1))).resolves.toBeDefined();
+    await expect(repo.insertRequest(ROOM2.id, base, plus(1))).resolves.toBeDefined();
+  });
+
+  it('a done or failed request frees the slot for the same type', async () => {
+    const a = await repo.insertRequest(ROOM.id, base, T0);
+    await repo.markFailed(a.id);
+    const b = await repo.insertRequest(ROOM.id, base, plus(1));
+    await repo.transition(b.id, 'sent', 'accepted', 'S', plus(2));
+    await repo.transition(b.id, 'accepted', 'done', 'S', plus(3));
+    await expect(repo.insertRequest(ROOM.id, base, plus(4))).resolves.toBeDefined();
+  });
+
   it('getRequest returns null for unknown id', async () => {
     expect(await repo.getRequest('nope')).toBeNull();
   });
@@ -44,7 +62,7 @@ describe('InMemoryRepo', () => {
 
   it('listRequestsSince returns only that room, from the given time', async () => {
     const a = await repo.insertRequest(ROOM.id, base, plus(0));
-    await repo.insertRequest(ROOM.id, base, plus(-120));
+    await repo.insertRequest(ROOM.id, { ...base, type: 'extra_bed' }, plus(-120));
     await repo.insertRequest(ROOM2.id, base, plus(0));
     const rows = await repo.listRequestsSince(ROOM.id, plus(-60));
     expect(rows.map((r) => r.id)).toEqual([a.id]);

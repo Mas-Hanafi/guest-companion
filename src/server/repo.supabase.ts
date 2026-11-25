@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Department, RequestRow, RequestType, Room, Status } from '../lib/types';
-import type { AdminFilter, NewRequestRecord, Repo } from './repo';
+import { DuplicateOpenRequestError, type AdminFilter, type NewRequestRecord, type Repo } from './repo';
 
 type DbRequest = {
   id: string;
@@ -92,6 +92,8 @@ export class SupabaseRepo implements Repo {
       })
       .select(SELECT)
       .single();
+    // 23505 = unique_violation: indeks parsial menjaga satu permintaan terbuka per kamar+jenis.
+    if (error?.code === '23505') throw new DuplicateOpenRequestError();
     if (error) fail('insertRequest', error);
     return toRow(data as DbRequest);
   }
