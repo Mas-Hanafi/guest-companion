@@ -8,6 +8,9 @@ export const QTY_MAX = 5;
 export const POLL_INTERVAL_MS = 5000;
 export const QR_TOKEN_MIN_LENGTH = 22;
 
+/** Properti fiktif untuk demo. Ganti untuk properti sungguhan. */
+export const PROPERTY_NAME = 'Villa Senja';
+
 export const REQUEST_TYPES: readonly RequestType[] = [
   'clean_room',
   'change_linen',

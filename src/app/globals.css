@@ -1,26 +1,286 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Huruf: Bricolage Grotesque (judul) dan Atkinson Hyperlegible Next (isi, dirancang untuk keterbacaan). Hosting sendiri. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/*
+ * Kaca Senja. Gelap = senja (default untuk tamu di kamar pada malam hari), terang = pagi.
+ * Token semantik saja; komponen tidak memakai hex mentah.
+ */
+:root {
+  /* langit di balik kaca (pagi) */
+  --sky-base: linear-gradient(180deg, #eceffb 0%, #e4e7f4 100%);
+  --sky-sun: rgba(255, 196, 110, 0.8);
+  --sky-warm: rgba(255, 150, 128, 0.5);
+  --sky-deep: rgba(140, 156, 255, 0.55);
+
+  /* kaca */
+  --glass: rgba(255, 255, 255, 0.62);
+  --glass-strong: rgba(255, 255, 255, 0.8);
+  --glass-solid: #f7f5f1;
+  --glass-border: rgba(255, 255, 255, 0.95);
+  --glass-edge: rgba(14, 20, 51, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-shadow: rgba(40, 50, 110, 0.28);
+  --divider: rgba(14, 20, 51, 0.14);
+  --panel: rgba(255, 255, 255, 0.7);
+
+  /* teks dan aksen */
+  --ink: #0e1433;
+  --ink-soft: #343c6b;
+  --accent: #1e2a63;
+  --madder: #b53a26;
+  --focus: #1e2a63;
+
+  /* kontrol */
+  --btn-bg: linear-gradient(180deg, #2c3c93 0%, #1e2a63 100%);
+  --btn-bg-hover: linear-gradient(180deg, #34469f 0%, #243170 100%);
+  --btn-ink: #f4f2ea;
+  --control-bg: rgba(255, 255, 255, 0.75);
+  --control-border: rgba(30, 42, 99, 0.45);
+  --tab-bg: rgba(30, 42, 99, 0.1);
+  --tab-ink: #1e2a63;
+
+  /* pelacak */
+  --tube-bg: rgba(14, 20, 51, 0.07);
+  --tube-border: rgba(30, 42, 99, 0.35);
+  --fill-a: #2c3c93;
+  --fill-b: #8a63d2;
+  --fill-glow: rgba(44, 60, 147, 0.4);
+
+  --weave-base: #1e2a63;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --sky-base: linear-gradient(180deg, #151b4f 0%, #0b1030 55%, #070a22 100%);
+    --sky-sun: rgba(240, 185, 58, 0.5);
+    --sky-warm: rgba(200, 70, 48, 0.42);
+    --sky-deep: rgba(44, 60, 147, 0.85);
+
+    --glass: rgba(22, 30, 84, 0.55);
+    --glass-strong: rgba(14, 20, 62, 0.74);
+    --glass-solid: #151b4f;
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --glass-edge: rgba(0, 0, 0, 0.35);
+    --glass-highlight: rgba(255, 255, 255, 0.14);
+    --glass-shadow: rgba(3, 5, 24, 0.6);
+    --divider: rgba(255, 255, 255, 0.13);
+    --panel: rgba(255, 255, 255, 0.07);
+
+    --ink: #f4f2ea;
+    --ink-soft: #c9cce6;
+    --accent: #f0c14b;
+    --madder: #ff8a73;
+    --focus: #f0c14b;
+
+    --btn-bg: linear-gradient(180deg, #f6c957 0%, #e2a928 100%);
+    --btn-bg-hover: linear-gradient(180deg, #f9d26f 0%, #e8b13a 100%);
+    --btn-ink: #1a1030;
+    --control-bg: rgba(255, 255, 255, 0.08);
+    --control-border: rgba(255, 255, 255, 0.4);
+    --tab-bg: rgba(240, 193, 75, 0.16);
+    --tab-ink: #f6d37a;
+
+    --tube-bg: rgba(255, 255, 255, 0.08);
+    --tube-border: rgba(255, 255, 255, 0.35);
+    --fill-a: #f0b93a;
+    --fill-b: #e0644f;
+    --fill-glow: rgba(240, 185, 58, 0.45);
+
+    --weave-base: #0a0f2b;
+    color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-accent: var(--accent);
+  --color-madder: var(--madder);
+  --color-btn-ink: var(--btn-ink);
+  --color-tab: var(--tab-bg);
+  --color-on-tab: var(--tab-ink);
+  --color-control: var(--control-bg);
+  --color-control-border: var(--control-border);
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--sky-base);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem; /* 18px: dasar besar untuk tamu usia lanjut */
+  line-height: 1.5;
+  min-height: 100dvh;
+}
+
+/* Langit senja: satu lapisan tetap, statis, tanpa animasi. Dilukis oleh gradien radial (tanpa gambar). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 42% at 88% 6%, var(--sky-sun), transparent 70%),
+    radial-gradient(55% 38% at 8% 32%, var(--sky-warm), transparent 72%),
+    radial-gradient(80% 50% at 50% 104%, var(--sky-deep), transparent 72%);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+/* Bagian browser yang tidak kita gambar tetap memakai palet. */
+::selection {
+  background: var(--accent);
+  color: var(--glass-solid);
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+textarea,
+input {
+  caret-color: var(--accent);
+}
+* {
+  scrollbar-color: var(--control-border) transparent;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Kaca. Dipakai tepat di tiga tempat: bilah atas, lembar layanan, tabung pelacak. */
+.glass,
+.glass-strong {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 14px 34px -10px var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 0 0 1px var(--glass-edge);
+}
+.glass-strong {
+  background: var(--glass-strong);
+}
+
+/* Tanpa dukungan blur, atau pengguna meminta transparansi dikurangi: kaca menjadi permukaan solid. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong {
+    background: var(--glass-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong {
+    background: var(--glass-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Benang emas songket: pita tipis di dasar bilah atas, sisa identitas tenun. */
+.weave {
+  height: 8px;
+  background:
+    linear-gradient(135deg, var(--sky-sun) 25%, transparent 25%) -4px 0 / 8px 8px,
+    linear-gradient(225deg, var(--sky-sun) 25%, transparent 25%) -4px 0 / 8px 8px,
+    linear-gradient(315deg, var(--madder) 25%, transparent 25%) 0 0 / 8px 8px,
+    linear-gradient(45deg, var(--madder) 25%, transparent 25%) 0 0 / 8px 8px,
+    var(--weave-base);
+}
+
+/* Garis halus antar baris layanan di dalam lembar kaca. */
+.rows > li + li {
+  border-top: 1px solid var(--divider);
+}
+
+/* Tabung status: kaca berisi cahaya yang naik. */
+.tube {
+  position: relative;
+  height: 16px;
+  border: 1px solid var(--tube-border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--tube-bg);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+.tube-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--fill-a), var(--fill-b));
+  box-shadow: 0 4px 14px var(--fill-glow);
+  clip-path: inset(0 100% 0 0 round 999px);
+  transition: clip-path 800ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tube[data-state="complete"] .tube-fill {
+  clip-path: inset(0 0 0 0 round 999px);
+}
+.tube[data-state="current"] .tube-fill {
+  clip-path: inset(0 55% 0 0 round 999px);
+}
+.tube[data-state="failed"] {
+  border-color: var(--madder);
+}
+
+/* Tombol utama dan kontrol. */
+.btn-primary {
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  box-shadow:
+    0 8px 20px -8px var(--glass-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: filter 160ms ease-out, transform 160ms ease-out;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--btn-bg-hover);
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px) scale(0.995);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tube-fill,
+  .btn-primary {
+    transition: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
 }
