@@ -1,83 +1,83 @@
-# Guest Companion — Design
+# Guest Companion: Design
 
-Tanggal: 2026-11-25 · Status: menunggu persetujuan · Repo: `guest-companion` (terpisah dari `resort-ops-automation`, saling menaut di README)
+Date: 2026-11-25 · Status: awaiting approval · Repo: `guest-companion` (separate from `resort-ops-automation`; the READMEs link to each other)
 
-## Tujuan dan alasan
-Portofolio open source (pemilik: vibe coder dengan latar operasional resort). Masalah nyata: permintaan tamu (kebersihan, handuk, extra bed, room service) dikabarkan ke housekeeping dan FBS lewat grup WhatsApp, sering telat, dan tidak ada catatan. Guest Companion memberi setiap permintaan **jejak** (masuk, diterima oleh siapa, selesai kapan) dan **tekanan waktu** (pengingat bila belum diterima). Form QR untuk tamu hanyalah pintu masuk; nilai utamanya ada di alur staf.
+## Purpose and reasons
+Open source portfolio (owner: a vibe coder with a background in resort operations). The real problem: guest requests (cleaning, towels, extra bed, room service) are passed to housekeeping and F&B through WhatsApp groups, often late, and nothing is recorded. Guest Companion gives every request a **trail** (received, accepted by whom, finished when) and **time pressure** (a reminder when nobody has accepted it). The guest QR form is only the way in; the main value is in the staff workflow.
 
 ## Goals
-- Tamu memindai QR kamar, membuka halaman web di HP tanpa login/instal, memilih permintaan, dan melihat statusnya.
-- Permintaan muncul sebagai satu pesan di grup Telegram departemen yang tepat dengan tombol **[Terima]** lalu **[Selesai]**. Siapa menekan dan jam berapa tercatat otomatis.
-- Bila 10 menit belum diterima, bot mengingatkan sekali di grup yang sama.
-- Halaman log manajer (hanya baca, dilindungi password): daftar permintaan, waktu respons, yang telat.
-- Endpoint statistik kemarin yang dapat dipanggil Laporan Harian (`resort-ops-automation`), plus perubahan kecil di repo itu untuk menampilkannya.
-- Satu skenario demo end-to-end yang bisa dijalankan orang lain dengan akun gratis sendiri.
+- A guest scans the room QR code, opens a web page on their phone with no login or install, picks a request, and sees its status.
+- The request appears as one message in the right department's Telegram group with an **[Accept]** button, then **[Done]**. Who pressed and when is recorded automatically.
+- If nobody accepts within 10 minutes, the bot sends one reminder in the same group.
+- A manager log page (read only, password protected): the list of requests, response times, and late ones.
+- A "yesterday's stats" endpoint the Daily Report (`resort-ops-automation`) can call, plus a small change in that repo to show it.
+- One end-to-end demo scenario that others can run with their own free accounts.
 
 ## Non-goals (v1)
-Menu room service dengan harga dan pembayaran; panduan properti (sarapan, Wi-Fi, peta); banyak properti; akun staf individual; bahasa selain Indonesia dan Inggris; mode offline/service worker; notifikasi push ke tamu.
+A room service menu with prices and payment; a property guide (breakfast, Wi-Fi, map); multiple properties; individual staff accounts; languages other than Indonesian and English; offline mode or a service worker; push notifications to guests.
 
-## Anti-goals (dianggap gagal walau jalan)
-- Staf harus melakukan langkah di luar tombol Terima/Selesai.
-- Data kamar, tamu, atau token sungguhan masuk ke repo publik.
-- Siapa pun yang tahu URL bisa mengubah status permintaan atau membanjiri grup staf.
-- Kunci `service_role` Supabase atau token bot terbaca dari browser.
+## Anti-goals (count as failure even if it works)
+- Staff have to do anything beyond pressing Accept/Done.
+- Real room, guest, or token data ends up in the public repo.
+- Anyone who knows a URL can change a request's status or flood the staff groups.
+- The Supabase `service_role` key or the bot token can be read from the browser.
 
 ## Constraints
-- Repo publik, MIT, properti fiktif "Villa Senja" (24 kamar, data seed).
-- Gratis: Vercel Hobby + Supabase Free + Telegram Bot API.
-- Bahasa pesan staf: Indonesia. Halaman tamu: Indonesia (default) dengan tombol EN.
-- Secret hanya lewat environment (Vercel env, Supabase Vault); tidak pernah di kode atau chat.
-- Pemilik membuat sendiri: proyek Supabase, proyek Vercel, bot + dua grup Telegram, dan mengisi secret.
+- Public repo, MIT, fictional property "Villa Senja" (24 rooms, seed data).
+- Free: Vercel Hobby + Supabase Free + Telegram Bot API.
+- Staff message language: Indonesian. Guest page: Indonesian (default) with an EN button.
+- Secrets only through the environment (Vercel env, Supabase Vault); never in code or chat.
+- The owner creates these themselves: the Supabase project, the Vercel project, the bot and two Telegram groups, and fills in the secrets.
 
 ## Approaches
-| | Susunan | Catatan |
+| | Setup | Notes |
 |---|---|---|
-| **A (dipilih)** | Next.js di Vercel + Supabase (Postgres, `pg_cron`, `pg_net`) | Satu kode untuk halaman tamu, log, dan webhook. Pengingat memakai `pg_cron` → `pg_net` memanggil rute Next.js tiap menit |
-| B | Supabase saja (Edge Functions + halaman statis) | Lebih sedikit bagian, tetapi logika tersebar di SQL dan Deno, sulit dibaca |
-| C | Server Node + SQLite di VPS | Kode paling sederhana, tapi butuh server menyala terus, tidak gratis |
+| **A (chosen)** | Next.js on Vercel + Supabase (Postgres, `pg_cron`, `pg_net`) | One codebase for the guest page, the log, and the webhook. Reminders use `pg_cron` → `pg_net` calling a Next.js route every minute |
+| B | Supabase only (Edge Functions + static pages) | Fewer parts, but logic is spread across SQL and Deno and is hard to read |
+| C | Node server + SQLite on a VPS | Simplest code, but needs an always-on server, not free |
 
-Hasil pengecekan dokumen resmi (25 Nov 2026): cron Vercel di paket Hobby terlalu jarang untuk pengingat 10 menit (cron baru dibatasi minimal tiap 15 menit), jadi penjadwal pengingat dipindah ke `pg_cron` Supabase (presisi 1 menit; `pg_net` hanya POST JSON, batas 200 request/detik). Proyek Supabase Free dijeda otomatis bila aktivitas database rendah selama 7 hari; belum terbukti apakah job `pg_cron` dihitung sebagai aktivitas, jadi demo publik bisa "tidur" dan perlu dibangunkan dari dashboard. Dicatat di README.
+Checked against the official docs (25 Nov 2026): Vercel cron on the Hobby plan runs too rarely for a 10-minute reminder (new cron jobs are limited to at most every 15 minutes), so the reminder scheduler moved to Supabase `pg_cron` (1-minute precision; `pg_net` only does JSON POST, limited to 200 requests per second). A Supabase Free project pauses automatically when database activity stays low for 7 days; it is not confirmed whether `pg_cron` jobs count as activity, so a public demo can "go to sleep" and need to be woken from the dashboard. Noted in the README.
 
-## Keputusan (calls saya, bisa diubah)
-- **Stack:** Next.js (App Router) + TypeScript, Tailwind, `@supabase/supabase-js` hanya di server (rute API), `qrcode` untuk membuat QR, Vitest untuk tes logika murni.
-- **Tanpa Supabase Realtime untuk tamu:** halaman tamu polling status tiap 5 detik lewat rute API. RLS aktif di semua tabel tanpa kebijakan untuk anon, sehingga browser tidak pernah menyentuh database langsung.
-- **Pemetaan:** bersihkan kamar, ganti linen, handuk tambahan (jumlah 1–5), extra bed → Housekeeping. Room service (teks bebas, wajib diisi) → FBS.
-- **Tamu tanpa login:** kamar diidentifikasi oleh `qr_token` acak (≥ 22 karakter URL-safe) di URL `/r/<token>`. Token yang tidak dikenal → halaman "QR tidak valid", tanpa membocorkan apakah kamar ada.
-- **Batas laju:** per kamar + jenis permintaan, tidak boleh ada permintaan baru bila yang sebelumnya masih `sent`/`accepted`; maksimal 10 permintaan per kamar per jam. Pelanggaran → pesan ramah ke tamu, tidak masuk grup.
-- **Webhook Telegram:** rute `/api/telegram/webhook` memeriksa header `X-Telegram-Bot-Api-Secret-Token` dan hanya menerima callback dari dua chat grup yang terdaftar. Transisi status memakai `UPDATE ... WHERE status = <sebelumnya>` supaya aman dari tekan ganda dan idempoten.
-- **Identitas staf:** nama depan akun Telegram yang menekan tombol (tanpa akun terpisah).
-- **Pengingat:** satu kali per permintaan (`reminded_at`), dikirim sebagai balasan ke pesan asli. Ambang 10 menit disimpan sebagai konstanta mudah diubah.
-- **Admin:** `/admin` dilindungi `ADMIN_PASSWORD` dengan cookie bertanda tangan (HMAC), tanpa pustaka auth. Halaman `/admin/qr` mencetak semua QR kamar.
-- **Statistik untuk #3:** `GET /api/stats/yesterday` dengan `Authorization: Bearer <STATS_TOKEN>`, mengembalikan jumlah permintaan kemarin per departemen dan rata-rata menit sampai diterima/selesai.
+## Decisions (my calls, open to change)
+- **Stack:** Next.js (App Router) + TypeScript, Tailwind, `@supabase/supabase-js` only on the server (API routes), `qrcode` to generate QR codes, Vitest for pure-logic tests.
+- **No Supabase Realtime for guests:** the guest page polls the status every 5 seconds through an API route. RLS is on for every table with no policies for anon, so the browser never touches the database directly.
+- **Mapping:** clean the room, change linen, extra towels (quantity 1–5), extra bed → Housekeeping. Room service (free text, required) → F&B.
+- **Guests without login:** the room is identified by a random `qr_token` (≥ 22 URL-safe characters) in the URL `/r/<token>`. An unknown token → an "invalid QR" page that does not reveal whether the room exists.
+- **Rate limit:** per room + request type, no new request while the previous one is still `sent`/`accepted`; at most 10 requests per room per hour. A violation → a friendly message to the guest, nothing sent to the group.
+- **Telegram webhook:** the `/api/telegram/webhook` route checks the `X-Telegram-Bot-Api-Secret-Token` header and only accepts callbacks from the two registered group chats. Status transitions use `UPDATE ... WHERE status = <previous>` so they are safe against double presses and idempotent.
+- **Staff identity:** the first name of the Telegram account that pressed the button (no separate accounts).
+- **Reminder:** once per request (`reminded_at`), sent as a reply to the original message. The 10-minute threshold is a constant that is easy to change.
+- **Admin:** `/admin` is protected by `ADMIN_PASSWORD` with a signed (HMAC) cookie, no auth library. The `/admin/qr` page prints every room QR code.
+- **Stats for #3:** `GET /api/stats/yesterday` with `Authorization: Bearer <STATS_TOKEN>`, returning yesterday's request count per department and the average minutes to accepted/done.
 
-## Model data (ringkas)
-`rooms(id, number unique, qr_token unique, created_at)` · `requests(id, room_id, type, department, quantity?, note?, status[sent|accepted|done|failed], created_at, accepted_at?, accepted_by?, done_at?, done_by?, reminded_at?, tg_chat_id, tg_message_id)`. Zona waktu dihitung WIB untuk "kemarin".
+## Data model (short)
+`rooms(id, number unique, qr_token unique, created_at)` · `requests(id, room_id, type, department, quantity?, note?, status[sent|accepted|done|failed], created_at, accepted_at?, accepted_by?, done_at?, done_by?, reminded_at?, tg_chat_id, tg_message_id)`. "Yesterday" is computed in WIB (UTC+7).
 
-## Alur utama
-1. Tamu buka `/r/<token>` → pilih permintaan → `POST /api/requests`.
-2. Server memvalidasi, menerapkan batas laju, menyimpan baris `sent`, mengirim pesan + tombol ke grup departemen, menyimpan `tg_message_id`, dan mengembalikan `id` permintaan.
-3. Staf menekan [Terima] → webhook → `accepted`, pesan diedit ("✅ Diterima: Sari · 14:34", tombol [Selesai]).
-4. Staf menekan [Selesai] → `done`, pesan diedit menjadi ringkasan akhir tanpa tombol.
-5. `pg_cron` tiap menit → `POST /api/cron/reminders` (secret dari Vault) → kirim pengingat untuk permintaan `sent` > 10 menit dan `reminded_at` kosong.
-6. Halaman tamu polling `GET /api/requests/<id>` dan menampilkan "Terkirim → Diterima → Selesai".
+## Main flow
+1. The guest opens `/r/<token>` → picks a request → `POST /api/requests`.
+2. The server validates, applies the rate limit, stores a `sent` row, sends a message with buttons to the department group, stores `tg_message_id`, and returns the request `id`.
+3. Staff press [Accept] → webhook → `accepted`, the message is edited ("✅ Diterima: Sari · 14:34", i.e. accepted by Sari at 14:34, with a [Done] button).
+4. Staff press [Done] → `done`, the message is edited into a final summary with no buttons.
+5. `pg_cron` every minute → `POST /api/cron/reminders` (secret from Vault) → sends reminders for requests that have been `sent` for more than 10 minutes with an empty `reminded_at`.
+6. The guest page polls `GET /api/requests/<id>` and shows "Sent → Accepted → Done".
 
-## Keamanan
-Secret: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TG_CHAT_HOUSEKEEPING`, `TG_CHAT_FBS`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (hanya server), `ADMIN_PASSWORD`, `COOKIE_SECRET`, `CRON_SECRET`, `STATS_TOKEN`. `.env.example` hanya berisi nama. Semua input dari tamu divalidasi di server (jenis, jumlah 1–5, panjang catatan ≤ 200, karakter Telegram di-escape). Rute cron dan statistik menolak tanpa secret dengan perbandingan waktu-konstan.
+## Security
+Secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TG_CHAT_HOUSEKEEPING`, `TG_CHAT_FBS`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (server only), `ADMIN_PASSWORD`, `COOKIE_SECRET`, `CRON_SECRET`, `STATS_TOKEN`. `.env.example` holds only the names. All guest input is validated on the server (type, quantity 1–5, note length ≤ 200, Telegram characters escaped). The cron and stats routes reject requests without the secret, using a constant-time comparison.
 
-## Pengujian
-Vitest untuk logika murni: batas laju, mesin status (urutan sah, idempoten), format pesan Telegram (termasuk escape), validasi input, penandatanganan cookie admin, perhitungan "kemarin" WIB dan rata-rata respons. Rute API diuji dengan Telegram dan Supabase palsu. Satu skrip `scripts/demo` untuk uji manual end-to-end. CI GitHub menjalankan tipe + tes.
+## Testing
+Vitest for pure logic: rate limit, the status machine (valid order, idempotent), Telegram message formatting (including escaping), input validation, admin cookie signing, the WIB "yesterday" calculation and average response times. API routes are tested with fake Telegram and Supabase. One `scripts/demo` script for an end-to-end manual test. GitHub CI runs types + tests.
 
-## Keputusan tambahan (hasil builder check; semuanya call saya)
-- **Siapa boleh menekan tombol:** setiap anggota dua grup terdaftar dipercaya. Grup harus khusus staf; README memberi peringatan ini. Tanpa tabel staf atau allowlist ID di v1.
-- **Demo vs CI:** `scripts/demo` adalah uji asap dengan akun Telegram dan Supabase sungguhan milik pemilik/forker. CI tidak memakai secret; rute API diuji dengan Telegram dan Supabase palsu.
-- **URL untuk `pg_cron`:** migrasi membaca URL aplikasi dari satu baris pengaturan (`app_url`) dan `CRON_SECRET` dari Vault. README memberi langkah pasca-deploy untuk mengisinya. Hanya URL produksi yang dipanggil (bukan preview, yang diproteksi Vercel).
-- **Batas laju:** permintaan `done` atau `failed` langsung membebaskan slot jenis itu untuk kamar yang sama. Percobaan yang ditolak tidak dihitung ke batas 10 per jam.
-- **Gagal kirim ke Telegram:** baris disimpan lalu ditandai `failed`; tamu melihat "Gagal terkirim, coba lagi atau hubungi resepsionis". Pengingat dan statistik mengabaikan `failed`.
-- **Statistik "kemarin":** dihitung di aplikasi berdasarkan `created_at` dalam WIB. Bentuk respons: `{ date, total, byDepartment: { housekeeping|fbs: { total, accepted, done, failed, avgAcceptMin, avgDoneMin, lateCount } } }`. Rata-rata hanya dari permintaan yang sudah mencapai status itu.
-- **Definisi "telat":** belum diterima dalam 10 menit sejak dibuat (termasuk yang masih `sent` setelah 10 menit). Keterlambatan penyelesaian tidak dilacak di v1.
-- **Status di halaman tamu:** id permintaan disimpan di `localStorage` perangkat tamu. Tidak ada endpoint "daftar permintaan per kamar", jadi pemindai QR lain tidak bisa melihat catatan tamu sebelumnya. Memindai ulang di perangkat lain menampilkan menu baru.
-- **Log admin:** default 7 hari terakhir, urut terbaru, filter departemen dan status, menampilkan catatan tamu (admin sudah berpassword).
-- **Perubahan di `resort-ops-automation`:** tugas terpisah di akhir, setelah Guest Companion v1 berjalan. Bentuknya: pengambilan statistik opsional lewat `STATS_URL` + `STATS_TOKEN` dan satu baris tambahan di pesan laporan; bila tidak diisi, laporan seperti sekarang.
+## Extra decisions (from the builder check; all my calls)
+- **Who may press the buttons:** every member of the two registered groups is trusted. The groups must be staff only; the README warns about this. No staff table or ID allowlist in v1.
+- **Demo vs CI:** `scripts/demo` is a smoke test with the owner's or forker's real Telegram and Supabase accounts. CI uses no secrets; API routes are tested with fake Telegram and Supabase.
+- **URL for `pg_cron`:** the migration reads the app URL from one settings row (`app_url`) and `CRON_SECRET` from Vault. The README gives the post-deploy steps to fill them in. Only the production URL is called (not preview deployments, which Vercel protects).
+- **Rate limit:** a `done` or `failed` request immediately frees that type's slot for the same room. Rejected attempts do not count toward the 10-per-hour limit.
+- **Failed send to Telegram:** the row is stored and then marked `failed`; the guest sees "Failed to send, try again or contact the front desk". Reminders and stats ignore `failed`.
+- **"Yesterday" stats:** computed in the app from `created_at` in WIB. Response shape: `{ date, total, byDepartment: { housekeeping|fbs: { total, accepted, done, failed, avgAcceptMin, avgDoneMin, lateCount } } }`. Averages only include requests that reached that status.
+- **Definition of "late":** not accepted within 10 minutes of creation (including requests still `sent` after 10 minutes). Late completion is not tracked in v1.
+- **Status on the guest page:** the request id is stored in the guest device's `localStorage`. There is no "list requests per room" endpoint, so someone else scanning the QR code cannot see a previous guest's notes. Scanning again on another device shows a fresh menu.
+- **Admin log:** defaults to the last 7 days, newest first, filters for department and status, shows guest notes (the admin is already password protected).
+- **Change in `resort-ops-automation`:** a separate task at the end, after Guest Companion v1 is running. Its shape: optional stats fetching through `STATS_URL` + `STATS_TOKEN` and one extra line in the report message; when unset, the report stays as it is now.
 
-## Diserahkan ke builder
-Struktur folder, desain visual halaman (mobile-first, bersih, mengikuti panduan desain), migrasi SQL (termasuk RLS dan job `pg_cron`), skrip seed 24 kamar, teks UI Indonesia/Inggris, dan README (cara setup bot, dua grup, Supabase, Vercel, `setWebhook`).
+## Left to the builder
+Folder structure, the visual design of the pages (mobile first, clean, following the design guidelines), SQL migrations (including RLS and the `pg_cron` job), a seed script for 24 rooms, Indonesian/English UI text, and the README (how to set up the bot, the two groups, Supabase, Vercel, `setWebhook`).

@@ -7,25 +7,25 @@ related_targets: []
 
 # Guest request page (/r/[token])
 
-Mode: Operate. Surface: halaman tamu di HP setelah memindai QR kamar. Tugas: pilih satu layanan, kirim, lihat status. Pengguna termasuk tamu usia lanjut; Indonesia default, EN tersedia. Dua keadaan: daftar permintaan dan pelacak status. Tambahan: halaman "QR tidak valid" yang generik.
+Mode: Operate. Surface: the guest page on a phone after scanning the room QR code. Task: pick one service, send it, see the status. Users include older guests; Indonesian by default, EN available. Two states: the request list and the status tracker. Extra: a generic "invalid QR" page.
 
-Arah visual DITETAPKAN PENGGUNA (menggantikan Tenun Senja): "buat tampilannya premium, kami bisa gunakan glass theme". Struktur, isi, dan fungsi tetap; hanya dunia visualnya yang diganti.
+Visual direction SET BY THE USER (replacing Tenun Senja): "make it look premium, we can use a glass theme". Structure, content, and behavior stay; only the visual world is replaced.
 
 ## Direction contract
 
-THESIS: Kaca Senja. Setiap lapisan antarmuka adalah kaca buram di atas langit senja, dan status adalah cahaya yang naik mengisi tabung kaca. Menolak arrangement bawaan kategori (daftar kartu putih datar dengan satu tombol biru) dan menolak kaca sebagai hiasan: kaca dipakai tepat di tiga tempat (bilah atas, lembar daftar layanan, tabung pelacak).
+THESIS: Kaca Senja (dusk glass). Every layer of the interface is frosted glass over a dusk sky, and status is light rising to fill a glass tube. Rejects the category's default arrangement (a flat list of white cards with one blue button) and rejects glass as decoration: glass is used in exactly three places (the top bar, the service list sheet, the tracker tube).
 
-OWN-WORLD: Langit senja di balik kaca. Latar tetap (fixed) berlapis radial: matahari emas #F0B93A di kanan atas, semburat mengkudu #B53A26 di kiri, nila #2C3C93 di dasar, di atas nila malam #0B1030. Kaca: lembar buram dengan blur 22px dan saturasi 160%, isian nila semi-pekat (alfa 0.55 untuk bilah, 0.72 untuk lembar berisi teks), garis tepi putih alfa 0.18, sorotan atas inset 1px, bayangan lembut berjarak (0 10px 30px). Mode terang: "pagi", kaca putih alfa 0.62/0.78 di atas langit fajar pucat. Teks kapas #F4F2EA (gelap) atau nila #0E1433 (terang). Emas #F0C14B untuk ikon dan tombol utama (gelap); nila untuk tombol utama (terang). Huruf: Bricolage Grotesque untuk judul dan nama layanan, Atkinson Hyperlegible Next untuk isi. Pita tenun songket tipis 8px sebagai benang emas di dasar bilah atas: satu-satunya sisa identitas lama. Fallback: tanpa dukungan backdrop-filter atau dengan prefers-reduced-transparency, kaca menjadi permukaan solid.
+OWN-WORLD: A dusk sky behind glass. A fixed, layered radial background: a gold sun #F0B93A top right, a mengkudu red glow #B53A26 on the left, indigo #2C3C93 at the base, over night indigo #0B1030. Glass: frosted sheets with 22px blur and 160% saturation, a semi-opaque indigo fill (alpha 0.55 for bars, 0.72 for sheets holding text), a white border at alpha 0.18, a 1px inset top highlight, and a soft offset shadow (0 10px 30px). Light mode: "pagi" (morning), white glass at alpha 0.62/0.78 over a pale dawn sky. Text is cotton #F4F2EA (dark) or indigo #0E1433 (light). Gold #F0C14B for icons and the primary button (dark); indigo for the primary button (light). Type: Bricolage Grotesque for headings and service names, Atkinson Hyperlegible Next for body text. A thin 8px songket weave band as a gold thread at the bottom of the top bar: the only remnant of the old identity. Fallback: without backdrop-filter support, or with prefers-reduced-transparency, glass becomes a solid surface.
 
-STORY: Tamu merasa ini properti yang dirawat: kamar besar di atas langit senja, satu lembar kaca berisi lima layanan. Percaya bahwa permintaan tercatat karena tabung status menyala berurutan dan memakai tanda tetap, bukan warna saja. Bertindak: ketuk baris, isi bila perlu, Kirim, lihat tabung terisi sampai Selesai.
+STORY: The guest feels this property is cared for: a large room under a dusk sky, one glass sheet holding five services. They trust that the request is recorded because the status tube lights up in order and uses fixed marks, not color alone. They act: tap a row, fill it in if needed, Send, and watch the tube fill up to Done.
 
-FIRST VIEWPORT: 375x700. Bilah kaca melayang di atas (tinggi 64px, margin 12px): "Villa Senja" kiri, pil bahasa EN/ID 48px kanan, pita songket 8px di dasar bilah. Langsung di atas langit tanpa panel: "Kamar 101" 40px dan judul "Butuh apa?" 32px. Di bawahnya satu lembar kaca besar penuh lebar berisi lima baris layanan (minimal 84px), dipisah garis halus putih alfa 0.12: ikon 32px emas, nama 22px tebal, petunjuk 18px. Tanpa pil departemen: itu istilah staf dan tidak membantu keputusan tamu (hasil finish review). Tombol utama (Kirim) 56px penuh lebar di dalam panel form yang terbuka di dalam lembar.
+FIRST VIEWPORT: 375x700. A floating glass bar at the top (64px tall, 12px margin): "Villa Senja" on the left, a 48px EN/ID language pill on the right, an 8px songket band at the bottom of the bar. Directly on the sky with no panel: "Kamar 101" (Room 101) at 40px and the heading "Butuh apa?" (What do you need?) at 32px. Below that, one large full-width glass sheet with five service rows (at least 84px each), separated by fine white lines at alpha 0.12: a 32px gold icon, a 22px bold name, an 18px hint. No department pills: that is staff vocabulary and does not help the guest decide (finish review result). The primary button (Send) is 56px and full width, inside the form panel that opens within the sheet.
 
-FORM: Pinned oleh pengguna dengan kata-kata: "buat tampilannya premium kami bisa gunakan glass theme". seed: none (pinned)
+FORM: Pinned by the user in these words: "buat tampilannya premium kami bisa gunakan glass theme" (make it look premium, we can use a glass theme). seed: none (pinned)
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-## Keputusan yang masih terbuka
+## Open decisions
 
-- Tidak ada foto properti; langit senja digambar dengan CSS (gradien radial), tanpa raster.
-- Bila kaca mengurangi keterbacaan di perangkat tertentu, kontras teks menang atas efek.
+- No property photos; the dusk sky is drawn with CSS (radial gradients), with no raster.
+- If glass hurts legibility on some devices, text contrast wins over the effect.

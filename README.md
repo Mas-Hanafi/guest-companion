@@ -1,36 +1,36 @@
 # Guest Companion
 
-Tamu resort memindai QR di kamar, memilih layanan (bersihkan kamar, ganti linen, handuk, extra bed, room service), dan melihat statusnya berubah langsung. Staf menerima permintaan di grup Telegram dengan tombol **Terima** dan **Selesai**, dan bot mengingatkan bila 10 menit belum diterima. Setiap permintaan punya jejak: masuk jam berapa, diterima siapa, selesai kapan.
+Resort guests scan a QR code in their room, pick a service (room cleaning, fresh linen, extra towels, extra bed, room service), and watch its status change live. Staff get each request in a Telegram group with **Accept** and **Done** buttons, and the bot sends a reminder if nobody accepts within 10 minutes. Every request leaves a trail: when it came in, who accepted it, and when it was finished.
 
-*English: guests scan a QR code in their room, send a service request, and watch its status live. Staff accept and complete requests with buttons in per-department Telegram groups, with a reminder after 10 minutes and a manager log. Next.js 16 + Supabase + Telegram; runs on free tiers. The property ("Villa Senja") and all data are fictional.*
+The guest pages are in Indonesian by default, with an English toggle. The property ("Villa Senja") and all data are fictional.
 
 <p>
-  <img src="docs/images/guest-request-list.jpg" alt="Daftar layanan di HP, tema kaca senja" width="260">
-  <img src="docs/images/guest-status-tracker.jpg" alt="Pelacak status: Terkirim, Diterima, Selesai" width="260">
+  <img src="docs/images/guest-request-list.jpg" alt="Service list on a phone, dusk glass theme" width="260">
+  <img src="docs/images/guest-status-tracker.jpg" alt="Status tracker: Sent, Accepted, Done" width="260">
 </p>
 
-![Log admin: daftar permintaan, filter, dan penanda telat](docs/images/admin-log.jpg)
+![Admin log: request list, filters, and late markers](docs/images/admin-log.jpg)
 
-## Masalah yang diselesaikan
+## The problem
 
-Di banyak resort, permintaan tamu sampai ke housekeeping dan FBS lewat grup WhatsApp: sering telat, dan tidak ada catatan. Guest Companion memberi tiap permintaan satu pesan di grup yang tepat, tombol yang mencatat siapa dan kapan, pengingat otomatis, dan log untuk manajer. Staf tidak perlu melakukan apa pun di luar menekan tombol.
+At many resorts, guest requests reach housekeeping and F&B through WhatsApp groups. They often arrive late, and nothing is recorded. Guest Companion gives each request one message in the right group, buttons that record who acted and when, an automatic reminder, and a log for the manager. Staff only have to press buttons.
 
-## Cara kerja
+## How it works
 
 ```
-Tamu scan QR → /r/<token> → pilih layanan → POST /api/requests
-                                               │ simpan di Supabase, kirim ke grup Telegram
-Staf tekan [Terima] / [Selesai] → webhook Telegram → status berubah, pesan diedit
-Tamu: halaman memeriksa status tiap 5 detik
-pg_cron (tiap menit) → /api/cron/reminders → pengingat sekali bila 10 menit belum diterima
-Manajer: /admin (log, filter, cetak QR) · /api/stats/yesterday (untuk laporan harian)
+Guest scans QR → /r/<token> → picks a service → POST /api/requests
+                                               │ stored in Supabase, sent to the Telegram group
+Staff press [Accept] / [Done] → Telegram webhook → status changes, message is edited
+Guest: the page checks the status every 5 seconds
+pg_cron (every minute) → /api/cron/reminders → one reminder if not accepted within 10 minutes
+Manager: /admin (log, filters, QR printing) · /api/stats/yesterday (for the daily report)
 ```
 
 Stack: Next.js 16 (App Router), TypeScript, Tailwind v4, Supabase (Postgres, `pg_cron`, `pg_net`), Telegram Bot API, Vitest.
 
-## Coba tanpa akun apa pun (mode demo)
+## Try it without any accounts (demo mode)
 
-Data di memori, Telegram dicatat di konsol. Tidak butuh Supabase, Telegram, atau Vercel.
+Data lives in memory and Telegram messages are printed to the console. You do not need Supabase, Telegram, or Vercel.
 
 ```bash
 npm install
@@ -38,79 +38,79 @@ echo DEMO_MODE=1 > .env.development.local
 npm run dev -- -p 3300
 ```
 
-- Tamu: <http://localhost:3300/r/demo-room-101-aaaaaaaa> (juga `-102-` dan `-103-`)
+- Guest: <http://localhost:3300/r/demo-room-101-aaaaaaaa> (also `-102-` and `-103-`)
 - Admin: <http://localhost:3300/admin>, password `demo-admin`
-- Mode demo ditolak otomatis bila `VERCEL_ENV=production`. Data hilang setiap server dimulai ulang.
-- Tombol Terima/Selesai ada di Telegram, jadi di mode demo gunakan webhook buatan untuk mensimulasikannya (lihat `test/handlers.test.ts` untuk bentuk payload).
+- Demo mode refuses to start when `VERCEL_ENV=production`. Data is lost every time the server restarts.
+- The Accept and Done buttons live in Telegram, so in demo mode you simulate them with a fake webhook call (see `test/handlers.test.ts` for the payload shape).
 
-## Setup lengkap
+## Full setup
 
-1. **Supabase.** Buat proyek gratis. Di SQL Editor jalankan `supabase/migrations/0001_init.sql`, lalu `0002_reminder_cron.sql`. Salin URL proyek dan kunci `service_role` (hanya untuk server, jangan pernah ke browser).
-2. **Telegram.** Buat bot lewat [@BotFather](https://t.me/BotFather). Buat dua grup khusus staf (Housekeeping, FBS), tambahkan bot ke keduanya, kirim satu pesan di tiap grup, lalu ambil ID grup (angka negatif) dari `getUpdates`. Jangan membagikan token atau URL `getUpdates` ke siapa pun.
-3. **Rahasia acak.** Buat nilai untuk `TELEGRAM_WEBHOOK_SECRET`, `COOKIE_SECRET`, `CRON_SECRET`, `STATS_TOKEN`:
+1. **Supabase.** Create a free project. In the SQL Editor, run `supabase/migrations/0001_init.sql`, then `0002_reminder_cron.sql`. Copy the project URL and the `service_role` key (server only; never send it to the browser).
+2. **Telegram.** Create a bot with [@BotFather](https://t.me/BotFather). Create two staff-only groups (Housekeeping and F&B), add the bot to both, send one message in each group, then read the group IDs (negative numbers) from `getUpdates`. Do not share the token or the `getUpdates` URL with anyone.
+3. **Random secrets.** Generate values for `TELEGRAM_WEBHOOK_SECRET`, `COOKIE_SECRET`, `CRON_SECRET`, and `STATS_TOKEN`:
    ```bash
    node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
    ```
-4. **Vercel.** Impor repo ini, isi semua variabel di tabel di bawah, deploy. Isi `APP_BASE_URL` dengan alamat publik hasil deploy, lalu deploy ulang.
-5. **Lokal untuk skrip.** Salin `.env.example` menjadi `.env.local` dan isi nilainya, lalu:
+4. **Vercel.** Import this repo, fill in every variable from the table below, and deploy. Set `APP_BASE_URL` to the public address of the deployment, then deploy again.
+5. **Local scripts.** Copy `.env.example` to `.env.local`, fill in the values, then:
    ```bash
-   npm run seed          # membuat 24 kamar demo (hanya bila tabel kosong)
-   npm run set-webhook   # mendaftarkan webhook Telegram ke APP_BASE_URL
+   npm run seed          # creates 24 demo rooms (only when the table is empty)
+   npm run set-webhook   # registers the Telegram webhook at APP_BASE_URL
    ```
-6. **Pengingat.** Di SQL Editor Supabase (sekali saja):
+6. **Reminders.** In the Supabase SQL Editor (once):
    ```sql
-   insert into public.app_settings (key, value) values ('app_url', 'https://alamat-anda.vercel.app')
+   insert into public.app_settings (key, value) values ('app_url', 'https://your-app.vercel.app')
      on conflict (key) do update set value = excluded.value;
-   select vault.create_secret('<nilai CRON_SECRET yang sama dengan di Vercel>', 'cron_secret');
+   select vault.create_secret('<the same CRON_SECRET value as in Vercel>', 'cron_secret');
    ```
-7. **Cetak QR.** Masuk ke `/admin`, buka **Cetak QR**, cetak, tempel satu di tiap kamar.
-8. **Uji asap.** `npm run demo -- https://alamat-anda.vercel.app <token-kamar>`, lalu tekan tombol di grup Telegram dan lihat status berubah.
+7. **Print the QR codes.** Sign in at `/admin`, open **Cetak QR** (Print QR), print, and put one in each room.
+8. **Smoke test.** Run `npm run demo -- https://your-app.vercel.app <room-token>`, then press the buttons in the Telegram group and watch the status change.
 
-### Variabel lingkungan
+### Environment variables
 
-| Variabel | Fungsi |
+| Variable | Purpose |
 |---|---|
-| `TELEGRAM_BOT_TOKEN` | Token bot dari BotFather |
-| `TELEGRAM_WEBHOOK_SECRET` | Diperiksa pada setiap panggilan webhook (huruf, angka, `_`, `-`) |
-| `TG_CHAT_HOUSEKEEPING`, `TG_CHAT_FBS` | ID dua grup staf; callback dari chat lain diabaikan |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Database; kunci hanya dipakai di server |
-| `APP_BASE_URL` | Alamat publik aplikasi (QR, webhook) |
-| `ADMIN_PASSWORD`, `COOKIE_SECRET` | Login admin dan tanda tangan cookie sesi |
-| `CRON_SECRET` | Bearer untuk `/api/cron/reminders`; sama dengan secret di Vault |
-| `STATS_TOKEN` | Bearer untuk `/api/stats/yesterday` |
+| `TELEGRAM_BOT_TOKEN` | Bot token from BotFather |
+| `TELEGRAM_WEBHOOK_SECRET` | Checked on every webhook call (letters, digits, `_`, `-`) |
+| `TG_CHAT_HOUSEKEEPING`, `TG_CHAT_FBS` | IDs of the two staff groups; callbacks from any other chat are ignored |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Database; the key is only used on the server |
+| `APP_BASE_URL` | Public address of the app (QR codes, webhook) |
+| `ADMIN_PASSWORD`, `COOKIE_SECRET` | Admin login and session cookie signing |
+| `CRON_SECRET` | Bearer token for `/api/cron/reminders`; same value as the secret in Vault |
+| `STATS_TOKEN` | Bearer token for `/api/stats/yesterday` |
 
-## Keamanan
+## Security
 
-- RLS aktif di semua tabel tanpa kebijakan apa pun: browser tidak pernah menyentuh database. Semua akses lewat server dengan `service_role`.
-- Token QR acak 192 bit; token tidak dikenal menampilkan halaman generik yang sama untuk semua kegagalan.
-- Satu permintaan terbuka per kamar dan jenis (dijaga indeks unik di database), maksimal 10 permintaan per kamar per jam.
-- Permintaan yang dibiarkan terbuka lebih dari 6 jam ditutup otomatis (status "Ditutup otomatis") supaya tidak mengunci kamar selamanya.
-- Webhook memeriksa header rahasia Telegram dan hanya menerima callback dari dua grup terdaftar. Transisi status atomik: dua staf yang menekan bersamaan, hanya satu yang menang.
-- Pesan Telegram di-escape (HTML); catatan tamu tidak bisa menyisipkan markup. Pesan error tidak pernah memuat token.
-- Admin: cookie `HttpOnly`, `SameSite=Strict`, kedaluwarsa 12 jam, pemeriksaan Origin, dan jeda 500 ms pada login gagal. `/admin` dijaga dua lapis (`proxy.ts` dan pemeriksaan di setiap halaman).
-- Grup staf harus **khusus staf**: siapa pun di grup dipercaya untuk menekan tombol.
+- RLS is on for every table with no policies, so the browser never touches the database. All access goes through the server with `service_role`.
+- QR tokens are 192-bit random values. An unknown token shows the same generic page for every kind of failure.
+- One open request per room and type (enforced by a unique index in the database), and at most 10 requests per room per hour.
+- Requests left open for more than 6 hours close automatically (status "Ditutup otomatis", closed automatically) so they cannot lock a room forever.
+- The webhook checks Telegram's secret header and only accepts callbacks from the two registered groups. Status changes are atomic: when two staff members press at the same moment, only one wins.
+- Telegram messages are HTML-escaped, so a guest note cannot inject markup. Error messages never include tokens.
+- Admin: `HttpOnly`, `SameSite=Strict` cookie that expires after 12 hours, an Origin check, and a 500 ms delay on failed logins. `/admin` is guarded twice (`proxy.ts` and a check on every page).
+- The staff groups must be **staff only**: anyone in a group is trusted to press the buttons.
 
-## Batas yang perlu diketahui
+## Known limits
 
-- Proyek Supabase gratis dijeda otomatis setelah sekitar 7 hari sepi; demo publik bisa "tidur" dan perlu dibangunkan dari dashboard.
-- Cron gratis Vercel terlalu jarang untuk pengingat 10 menit, jadi penjadwalnya `pg_cron` di Supabase.
-- Jeda login gagal hanya memperlambat tebakan password; untuk pemakaian sungguhan pakai password panjang.
-- Belum ada: menu room service dengan harga dan pembayaran, panduan properti, akun staf individual, banyak properti.
+- A free Supabase project pauses after about 7 days without activity, so a public demo can go to sleep and has to be woken from the dashboard.
+- Vercel's free cron runs too rarely for a 10-minute reminder, so scheduling runs on Supabase `pg_cron`.
+- The delay on failed logins only slows down password guessing; use a long password for real use.
+- Not built yet: a room service menu with prices and payment, a property guide, individual staff accounts, multiple properties.
 
-## Pengembangan
+## Development
 
 ```bash
-npm test            # Vitest: logika, layanan, rute, admin, i18n
+npm test            # Vitest: logic, services, routes, admin, i18n
 npm run typecheck
 npm run build
 ```
 
-Logika murni (validasi, batas laju, mesin status, statistik) ada di `src/lib`; layanan dan rute di `src/server` memakai antarmuka `Repo` dan `TelegramApi` sehingga bisa diuji tanpa jaringan. Rencana dan keputusan desain ada di `docs/superpowers/`; sistem desain visual di [`DESIGN.md`](DESIGN.md).
+Pure logic (validation, rate limiting, the status machine, statistics) lives in `src/lib`. Services and routes in `src/server` use the `Repo` and `TelegramApi` interfaces, so they can be tested without a network. Plans and design decisions are in `docs/superpowers/`; the visual design system is in [`DESIGN.md`](DESIGN.md).
 
-## Terkait
+## Related
 
-[`resort-ops-automation`](https://github.com/Mas-Hanafi/resort-ops-automation): laporan harian otomatis ke Telegram. Endpoint `/api/stats/yesterday` di sini dirancang untuk dibaca laporan itu.
+[`resort-ops-automation`](https://github.com/Mas-Hanafi/resort-ops-automation): an automated daily report sent to Telegram. The `/api/stats/yesterday` endpoint here was designed to feed that report.
 
-## Lisensi
+## License
 
-MIT. Lihat [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

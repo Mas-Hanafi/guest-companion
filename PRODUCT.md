@@ -8,49 +8,49 @@ web
 
 ## Users
 
-**Tamu resort** yang sedang berada di kamar, memakai HP sendiri, setelah memindai QR yang ditempel di kamar. Tidak ada akun atau login. Pekerjaannya: meminta satu layanan (bersih-bersih, ganti linen, handuk, extra bed, room service) dengan cepat, lalu tahu apakah permintaan itu sudah ditangani. Usia dan kemahiran teknologi beragam, termasuk tamu usia lanjut. Bahasa Indonesia default, English tersedia.
+**Resort guests** in their room, on their own phone, after scanning the QR code stuck in the room. No account or login. Their job: request one service (cleaning, fresh linen, towels, extra bed, room service) quickly, then know whether someone is handling it. Ages and tech comfort vary, including older guests. Indonesian is the default; English is available.
 
-**Staf Housekeeping dan FBS** (pengguna sekunder) menerima permintaan di grup Telegram dengan tombol Terima/Selesai. Tampilan staf berada di Telegram, bukan di halaman ini.
+**Housekeeping and F&B staff** (secondary users) receive requests in a Telegram group with Accept/Done buttons. The staff view lives in Telegram, not on this page.
 
-**Manajer** memakai halaman admin hanya-baca (dikerjakan di tugas terpisah).
+**Managers** use a read-only admin page (built as a separate task).
 
 ## Product Purpose
 
-Guest Companion memberi setiap permintaan tamu sebuah jejak: kapan masuk, siapa yang menerima, kapan selesai. Di tempat asalnya, permintaan sampai ke staf lewat grup WhatsApp, sering telat, dan tidak ada catatan. Sukses bagi tamu: kirim dalam hitungan detik, lalu melihat status berubah dari Terkirim ke Diterima ke Selesai tanpa menelepon resepsionis.
+Guest Companion gives every guest request a trail: when it came in, who accepted it, when it was finished. In the setting it comes from, requests reach staff through WhatsApp groups, often late, and nothing is recorded. Success for the guest: send in seconds, then watch the status move from Sent to Accepted to Done without calling the front desk.
 
 ## Positioning
 
-Bukan menu layanan kamar atau aplikasi hotel. Ini formulir permintaan yang terikat ke alur staf yang tercatat. Tamu melihat status nyata (diterima oleh staf, bukan sekadar "terkirim"), dan staf punya tenggat 10 menit sebelum bot mengingatkan.
+A request form tied to a recorded staff workflow, rather than a room service menu or a hotel app. Guests see real status (accepted by a staff member, not just "sent"), and staff have 10 minutes before the bot sends a reminder.
 
 ## Operating Context
 
-Tamu memindai QR kamar (kode unik per kamar) dan masuk ke `/r/<token>`. Permintaan diteruskan ke grup Telegram departemen yang tepat. Properti dalam proyek ini fiktif ("Villa Senja", 24 kamar) karena repo bersifat open source dan publik.
+Guests scan the room QR code (unique per room) and land on `/r/<token>`. The request goes to the Telegram group of the right department. The property in this project is fictional ("Villa Senja", 24 rooms) because the repo is open source and public.
 
 ## Capabilities and Constraints
 
-- Lima jenis permintaan: Bersihkan kamar, Ganti linen, Handuk tambahan (jumlah 1-5), Extra bed, Room service (catatan teks bebas, wajib).
-- Catatan opsional maksimal 200 karakter untuk jenis selain room service.
-- Status: Terkirim, Diterima, Selesai, atau Gagal terkirim. Halaman memeriksa status berkala (tiap 5 detik).
-- Tidak ada menu makanan, harga, atau pembayaran di versi ini.
-- Id permintaan disimpan di perangkat tamu (localStorage) agar status tetap terlihat setelah halaman dimuat ulang; tidak ada daftar permintaan per kamar.
-- Satu permintaan terbuka per jenis per kamar; pembatasan laju ditangani server dan ditampilkan sebagai pesan ramah.
-- Next.js 16 (App Router) dan Tailwind v4 sudah terpasang; tanpa library UI tambahan kecuali benar-benar perlu.
+- Five request types: clean the room, change linen, extra towels (quantity 1-5), extra bed, room service (free-text note, required).
+- Optional note of up to 200 characters for types other than room service.
+- Statuses: Sent, Accepted, Done, or Failed to send. The page checks the status periodically (every 5 seconds).
+- No food menu, prices, or payment in this version.
+- The request id is stored on the guest's device (localStorage) so the status stays visible after a reload; there is no per-room request list.
+- One open request per type per room; rate limiting is handled by the server and shown as a friendly message.
+- Next.js 16 (App Router) and Tailwind v4 are already installed; no extra UI library unless truly needed.
 
 ## Brand Commitments
 
-Nama properti "Villa Senja" (fiktif). Belum ada logo, palet, foto, atau suara merek yang mengikat.
+Property name "Villa Senja" (fictional). No binding logo, palette, photography, or brand voice yet.
 
 ## Evidence on Hand
 
-Tidak ada foto properti, testimoni, atau logo nyata. Jangan membuat testimoni, klaim, atau foto yang seolah asli.
+No real property photos, testimonials, or logo. Do not create testimonials, claims, or photos that look real.
 
 ## Product Principles
 
-1. Satu tugas per layar: pilih, kirim, lihat status.
-2. Status jujur: tampilkan hanya apa yang benar-benar terjadi di sisi staf.
-3. Gagal dengan sopan: setiap kegagalan menjelaskan apa yang bisa dilakukan tamu berikutnya (coba lagi atau hubungi resepsionis).
-4. Tidak ada gesekan: tanpa login, tanpa instal, tanpa tutorial.
+1. One task per screen: choose, send, see the status.
+2. Honest status: show only what actually happened on the staff side.
+3. Fail politely: every failure explains what the guest can do next (try again or contact the front desk).
+4. No friction: no login, no install, no tutorial.
 
 ## Accessibility & Inclusion
 
-Target WCAG AA dengan penekanan teks besar dan mudah dibaca untuk tamu usia lanjut: kontras tinggi, target sentuh besar, status tidak bergantung pada warna saja, dan gerakan dikurangi bila pengguna meminta (`prefers-reduced-motion`). Dua bahasa (Indonesia, English) harus punya isi yang setara.
+Target WCAG AA with an emphasis on large, easy-to-read text for older guests: high contrast, large touch targets, status that does not rely on color alone, and reduced motion when the user asks for it (`prefers-reduced-motion`). Both languages (Indonesian, English) must carry equivalent content.
