@@ -9,6 +9,7 @@ import type { MessageKey } from '@/i18n/messages';
 import type { Department, Status } from '@/lib/types';
 import { requireAdmin } from '@/server/adminSession';
 import { getContainer } from '@/server/container';
+import { isDemoModeEnabled } from '@/server/demo';
 
 export const metadata: Metadata = {
   title: 'Admin · Log permintaan',
@@ -43,6 +44,7 @@ async function AdminLog({ searchParams }: { searchParams: Promise<Record<string,
   const items = summarizeForLog(await deps.repo.listForAdmin(filter), now);
   const lateCount = items.filter((i) => i.late).length;
   const days = [1, 7, 30].find((d) => Date.parse(filter.sinceIso) === now.getTime() - d * 86_400_000) ?? 7;
+  const demo = isDemoModeEnabled();
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-8">
@@ -111,7 +113,17 @@ async function AdminLog({ searchParams }: { searchParams: Promise<Record<string,
           <table className="w-full border-collapse text-left">
             <thead className="max-sm:sr-only">
               <tr className="text-sm text-ink-soft">
-                {['Waktu (WIB)', 'Kamar', 'Permintaan', 'Departemen', 'Status', 'Menunggu', 'Diterima oleh', 'Catatan'].map((h) => (
+                {[
+                  'Waktu (WIB)',
+                  'Kamar',
+                  'Permintaan',
+                  'Departemen',
+                  'Status',
+                  'Menunggu',
+                  'Diterima oleh',
+                  'Catatan',
+                  ...(demo ? ['Aksi Demo'] : []),
+                ].map((h) => (
                   <th key={h} scope="col" className="px-3 py-3 font-bold">
                     {h}
                   </th>
@@ -152,6 +164,32 @@ async function AdminLog({ searchParams }: { searchParams: Promise<Record<string,
                   <td data-label="Catatan" className={`${cell} max-w-xs break-words`}>
                     {row.note ?? '—'}
                   </td>
+                  {demo && (
+                    <td data-label="Aksi Demo" className={`${cell} whitespace-nowrap`}>
+                      {row.status === 'sent' && (
+                        <form method="post" action="/api/admin/demo-action">
+                          <input type="hidden" name="id" value={row.id} />
+                          <input type="hidden" name="action" value="accept" />
+                          <button type="submit" className="btn-primary rounded-lg px-3 py-1.5 text-sm font-bold">
+                            Terima
+                          </button>
+                        </form>
+                      )}
+                      {row.status === 'accepted' && (
+                        <form method="post" action="/api/admin/demo-action">
+                          <input type="hidden" name="id" value={row.id} />
+                          <input type="hidden" name="action" value="done" />
+                          <button
+                            type="submit"
+                            className="rounded-lg border border-control-border bg-control px-3 py-1.5 text-sm font-bold text-ink"
+                          >
+                            Selesai
+                          </button>
+                        </form>
+                      )}
+                      {row.status !== 'sent' && row.status !== 'accepted' && '—'}
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

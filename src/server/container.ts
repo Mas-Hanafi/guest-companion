@@ -1,4 +1,4 @@
-import { createDemoContainer } from './demo';
+import { createDemoContainer, isDemoModeEnabled } from './demo';
 import { loadEnv } from './env';
 import type { Container } from './handlers';
 import { SupabaseRepo } from './repo.supabase';
@@ -9,8 +9,8 @@ const holder = globalThis as { __guestCompanionContainer?: Container };
 
 function build(): Container {
   if (process.env.DEMO_MODE === '1') {
-    if (process.env.VERCEL_ENV === 'production') {
-      throw new Error('DEMO_MODE tidak boleh aktif di produksi.');
+    if (!isDemoModeEnabled()) {
+      throw new Error('DEMO_MODE tidak boleh aktif di produksi tanpa ALLOW_PUBLIC_DEMO=1.');
     }
     return createDemoContainer();
   }

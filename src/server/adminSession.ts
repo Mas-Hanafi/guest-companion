@@ -2,11 +2,11 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { ADMIN_COOKIE_NAME, isAdminAuthed } from '../lib/admin';
-import { DEMO_COOKIE_SECRET } from './demo';
+import { DEMO_COOKIE_SECRET, isDemoModeEnabled } from './demo';
 
-/** Rahasia cookie: dari env, atau konstanta demo hanya bila DEMO_MODE=1 (ditolak di produksi Vercel). */
+/** Rahasia cookie: dari env, atau konstanta demo hanya bila mode demo aktif secara sah. */
 export function getCookieSecret(): string {
-  if (process.env.DEMO_MODE === '1' && process.env.VERCEL_ENV !== 'production') return DEMO_COOKIE_SECRET;
+  if (isDemoModeEnabled()) return process.env.COOKIE_SECRET?.trim() || DEMO_COOKIE_SECRET;
   return process.env.COOKIE_SECRET ?? '';
 }
 
