@@ -29,9 +29,16 @@ export default function Home() {
                   <Link
                     key={room.id}
                     href={`/r/${room.qrToken}`}
-                    className="btn-primary flex min-h-12 items-center justify-center rounded-xl px-4 font-display text-lg font-bold"
+                    className="group overflow-hidden rounded-2xl border border-control-border bg-white/85 transition hover:shadow-md"
                   >
-                    Kamar {room.number}
+                    <img
+                      src={`/demo-rooms/room-${room.number}.svg`}
+                      alt={`Pratinjau Kamar ${room.number}`}
+                      className="aspect-[5/3] w-full object-cover"
+                    />
+                    <span className="flex min-h-11 items-center justify-center px-3 font-display text-base font-bold text-ink group-hover:underline">
+                      Kamar {room.number}
+                    </span>
                   </Link>
                 ))}
               </div>
